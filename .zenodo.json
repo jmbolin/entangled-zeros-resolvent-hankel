@@ -1,0 +1,28 @@
+{
+  "title": "Entangled Zeros (V21.1, V22.1, V23): Resolvent-Hankel Operators and Outward-Rounded Interval Certification Suite for Completed L-Functions",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "description": "Author-audited operator-theory manuscripts, lightweight Lean 4 scalar algebraic companions, and outward-rounded interval-arithmetic certification pipelines (pure-Python directed Decimal and native FLINT/Arb ball arithmetic) covering: (1) V21.1 Paper IV (unconditional conjugate-paired trace-class Hankel operator H_ell on l^2(N_0), Lagrange-monomial finite-isolation negative spectral index theorem, and dual d = 32 Riemann zeta positivity); (2) V22.1 (genus-0 Hadamard exponential-factor cancellation, all-dimensions Hausdorff triple GRH equivalence proving Stieltjes blindness vs. M_d^(upper) Landau-Siegel separation, Chebyshev minimax pivot amplification qualified by ball-width audit, and dual d = 64 positivity across 10 completed L-functions for q in {3,4,5,7,8,12}); and (3) V23 certified-computation prototype (non-circular exterior holomorphy proof on |w| >= 1.4 at R = 1/180 via convex-triangle exclusion and entire xi(s) Argument Principle N_xi(14.05) = 0, whole-circle envelope M(1.4), 257/257-moment cross-audit against 4400-bit power series, and Riemann zeta Hausdorff triple at d = 128). Clean Ubuntu Linux Python 3.12 replay is verified automatically via GitHub Actions. Scope notice: No finite-dimensional certificate in this release claims to prove the Riemann Hypothesis (RH) or Generalized Riemann Hypothesis (GRH); all claims are strictly tiered in MASTER_CLAIM_LEDGER.md.",
+  "creators": [
+    {
+      "name": "Bolin, Jason Matthew",
+      "affiliation": "JBOSI LLC, Independent Research Division",
+      "orcid": "0009-0003-6792-0370"
+    }
+  ],
+  "keywords": [
+    "Hankel operators",
+    "Riemann zeta function",
+    "Dirichlet L-functions",
+    "Hausdorff moment problem",
+    "interval arithmetic",
+    "FLINT",
+    "Arb",
+    "Bernstein ellipse",
+    "Chebyshev polynomials",
+    "certified computation"
+  ],
+  "license": "CC-BY-4.0",
+  "access_right": "open",
+  "notes": "All claims are strictly separated into five verification tiers in MASTER_CLAIM_LEDGER.md. Independent specialist review pending; clean-environment Ubuntu Linux Python 3.12 replay verified via GitHub Actions."
+}
