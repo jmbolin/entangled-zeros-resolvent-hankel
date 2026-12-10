@@ -1,0 +1,265 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,microtype,xcolor,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\RH}{\mathrm{RH}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Rea}{\operatorname{Re}}
+\newcommand{\Ima}{\operatorname{Im}}
+\newcommand{\ind}{n_-}
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\title{Entangled Zeros IV\\\large Arithmetic Hankel Operators, Negative Spectral Index, and Obstructions to Weil Positivity}
+\author{Jason Matthew Bolin (ORCID: 0009-0003-6792-0370)\\\small JBOSI LLC, Independent Research Division, Stuart and Juno Beach, Florida}
+\date{9 December 2026 (V21.1 Reproducible Release)}
+\begin{document}
+\maketitle
+\begin{center}\small\textbf{Research draft --- not an independent proof of the Riemann hypothesis; not peer reviewed.}\end{center}
+\begin{abstract}
+We consolidate the arithmetic part of the Entangled Zeros program. Taylor coefficients of the logarithmic derivative of the completed zeta function in the squared centered coordinate at $s=2$ define a real Hankel matrix without precomputed zeros. A direct rank-one expansion defines a trace-class self-adjoint operator on ordinary sequence space, without assuming the Riemann hypothesis. For each nonnegative shift of the moments, its negative index counts distinct conjugate pairs of nonreal transformed zeros, equivalently distinct off-line quartets. We give an elementary polynomial isolation proof, an explicit absolute trace bound, and a finite-test obstruction. We correct the scope of the weighted Weil quotient and its even Laplace--Erlang compression, separate spectral multiplicity from atomic weight, and retain the theta-translation and pole-elimination arguments. Two independent rigorous interval-arithmetic pipelines---a zero-dependency 420/480-digit directed Python Decimal Euler--Maclaurin implementation with exact rational Bernoulli numbers and analytic remainder bounds, and a 1500-bit ($\sim 451$-digit) native FLINT/Arb complex ball power-series engine---cross-certify all 64 moments ($b_0,\ldots,b_{63}$, 100\% interval overlap, maximum relative discrepancy $2.576\times 10^{-242}$) and certify all 32 positive $LDL^T$ Cholesky pivots for both unshifted and shifted Hankel matrices. Synthetic off-line quartets demonstrate the limits of finite tests. The remaining independent arithmetic positivity problem is stated explicitly, without claiming an exclusion of off-line zeros. Novelty of the criteria themselves is not claimed; external formal RH announcements are distinguished from the results proved here.
+\end{abstract}
+\tableofcontents
+\section{Scope and relation to prior work}
+The V1--V13 program embeds zeta in a Sturm--Liouville potential and studies localization, reflection, and trace identities. These constructions do not exclude off-line zeros merely from self-adjointness or functional-equation symmetry. V14 introduces arithmetic moments; V18--V20 introduce theta-null directions, the signed weighted Weil form and the Laplace--Erlang bridge. We retain these mathematical objects but replace the claim of operator isomorphism by a precise form identity. The present core does not require the modular, Bell, Krein or hardware overlays.
+
+The moment criterion belongs to the classical tradition of real-zero criteria and Hamburger/Stieltjes moment problems. Suzuki's screw-function Hankel criterion and Weil-distribution Hilbert spaces \cite{SuzukiScrew,SuzukiHilbert} are especially relevant. Li's criterion and its arithmetic Weil interpretation \cite{BL}, and the archimedean analysis of Connes and Consani \cite{CC}, give complementary formulations. We use standard Hadamard factorization, the explicit formula and zero counting; no claim of priority for these tools or for positivity equivalences is made. The contributions here are a self-contained direct index argument at the selected arithmetic reference point, corrected quantitative and parity statements, a finite-dimensional obstruction, and a reproducible benchmark. A comprehensive novelty review remains necessary before submission.
+
+\paragraph{External status.} On 20 November 2026 Levent Alp\"oge announced a Claude-assisted formal proof of RH and Dirichlet GRH. Sutherland's verification records report substantial independent machine checks, and a shorter development was released on 25 November \cite{Sutherland,SutherlandShort}. Clay's RH page still lists the problem as active as of 27 November \cite{Clay}. No external proof is invoked in this manuscript. Here ``RH-equivalent'' describes the logical content of the independent Entangled Zeros route, not a claim about the final disposition of the external announcement.
+\section{Arithmetic moment construction}
+Let
+\[
+\xi(s)=\tfrac12s(s-1)\pi^{-s/2}\Gamma(s/2)\zeta(s),\qquad
+F(u)=\xi(\tfrac12+\sqrt u)/\xi(\tfrac12),\quad G=F'/F.
+\]
+The evenness of $\xi(1/2+w)$ implies $F$ is entire of order $1/2$. The standard zero-free real interval and critical strip imply that all nontrivial zeros are nonreal. For an upper-half-plane zero $\rho=1/2+\delta+i\gamma$, put $z_\rho=\gamma-i\delta$. Distinct upper-half-plane zeros are indexed with positive integer weights $m_\rho$. Reflection pairs $\rho$ with $1-\rho$, so Hadamard factorization of this order-$1/2$ entire function gives
+\[
+F(u)=\prod_{\gamma>0}(1+u/z_\rho^2)^{m_\rho},\qquad
+G(u)=\sum_{\gamma>0}\frac{m_\rho}{u+z_\rho^2}.
+\]
+The products and differentiated sums converge normally on compact sets avoiding poles, since $N(T)=O(T\log T)$ implies $\sum m_\rho |z_\rho|^{-2}<\infty$. Put $u_0=9/4$, $s_0=2$ and
+\begin{equation}\label{mom}
+r_\rho=(u_0+z_\rho^2)^{-1},\qquad b_k=\frac{(-1)^k}{k!}G^{(k)}(u_0)=\sum_{\gamma>0}m_\rho r_\rho^{k+1}.
+\end{equation}
+The map $\rho\mapsto r_\rho$ is injective for $\gamma>0$; equality of the squares of $z$ implies $z'=z$ or $z'=-z$, and the latter is excluded by the positive real parts of both $z$ values. The upper-half-plane reflection $1-\bar\rho$ corresponds to conjugation of $r$, so all $b_k$ are real.
+
+Writing $s=1/2+\sqrt u$ near $u_0$, direct logarithmic differentiation gives
+\begin{equation}\label{arith}
+G(u)=\frac{1}{2\sqrt u}\left[\frac1s+\frac1{s-1}-\frac12\log\pi+\frac12\psi(s/2)-\sum_{n\ge2}\frac{\Lambda(n)}{n^s}\right].
+\end{equation}
+Here $\psi=\Gamma'/\Gamma$ and $\Lambda$ is the von Mangoldt function. All derivatives may be evaluated locally in $\Rea s>1$, where the Dirichlet series and its derivatives converge normally. Formula \eqref{arith} requires no zero database.
+
+\begin{lemma}[Strip geometry]\label{geom}
+Every transformed node satisfies $0<\Rea r_\rho$, $|r_\rho|<1/2$, and $|r_\rho|\le\sqrt{9/8}\,\Rea r_\rho$. Moreover $r_\rho\in\R$ iff $\delta=0$.
+\end{lemma}
+\begin{proof}
+Write $r=(A-iB)^{-1}$ where $A=9/4+\gamma^2-\delta^2>2+\gamma^2$ and $B=2\gamma\delta$. Then $|B|<\gamma$ and $A>2$. Thus $\Rea r=A/(A^2+B^2)>0$ and $|r|<1/2$. The squared ratio $|r|^2/(\Rea r)^2=1+B^2/A^2$ is at most $1+\gamma^2/(2+\gamma^2)^2\le9/8$, since $(\gamma^2-2)^2\ge0$. Also $\Ima r=B/(A^2+B^2)$ vanishes exactly when $\delta=0$.
+\end{proof}
+In particular, $b_0=\sum m_\rho\Rea r_\rho>0$ unconditionally. The nodes accumulate only at zero. For each integer $\ell\ge0$ let $M_N^{(\ell)}=(b_{i+j+\ell})_{i,j=0}^N$.
+\section{A direct trace-class Hankel operator}
+\begin{theorem}[Unconditional construction]\label{trace}
+For every integer $\ell\ge0$ the infinite matrix $\mathcal H_\ell=(b_{i+j+\ell})_{i,j\ge0}$ defines a trace-class self-adjoint operator on complex $\ell^2(\N_0)$. It satisfies
+\begin{equation}\label{tracebound}
+\|\mathcal H_\ell\|_1\le \sum_{\gamma>0} \frac{m_\rho |r_\rho|^{\ell+1}}{1-|r_\rho|^2}\le 2^{-\ell}\sqrt2\, b_0.
+\end{equation}
+The coordinate compressions converge in trace norm. Truncating the node sum at height $T$ incurs trace-norm error $O_\ell(T^{-2\ell-1}\log T)$.
+\end{theorem}
+\begin{proof}
+Let $v(r)=(r^j)_{j\ge0}$, so $\|v(r)\|^2=(1-|r|^2)^{-1}$. The matrix $v(r)v(r)^T$ is the rank-one operator $x\mapsto v(r)\langle\overline{v(r)},x\rangle$ with inner product linear in the second argument. The transpose, not adjoint, is essential. Its trace norm is $\|v(r)\|^2$. Consequently the series
+\[
+\mathcal H_\ell=\sum_{\gamma>0}m_\rho r_\rho^{\ell+1}v(r_\rho)v(r_\rho)^T
+\]
+converges absolutely in trace norm. Conjugate terms have equal multiplicity and sum to a real symmetric operator. Lemma \ref{geom} bounds the trace norm by $(4/3)2^{-\ell}\sqrt{9/8}\,b_0=2^{-\ell}\sqrt2 b_0$. Standard finite-rank approximation of trace-class operators gives $\|\mathcal H_\ell-P_N\mathcal H_\ell P_N\|_1\to0$ for the first-$N+1$ coordinate projection $P_N$. Alternatively the rank-one series bounds the projection tail by a convergent geometric estimate. Partial summation of $N(T)$ gives the stated zero-height tail because $|r_\rho|=O(\gamma^{-2})$.
+\end{proof}
+A numerical evaluation of $b_0$ alone is not needed for existence. Section \ref{sec:cert} gives $b_0<0.023023$ with directed interval endpoints, so the unshifted trace norm is less than $0.03258$ (using $\sqrt2<1.415$). Unlike a trace identity, this is an absolute bound with no RH assumption.
+\section{Exact negative index via polynomial isolation}
+\begin{lemma}[Finite isolation]\label{iso}
+Let $S$ be a conjugation-invariant set of nonzero complex nodes with only possible accumulation at zero, and $|r|<R$ uniformly for some $R<\infty$. Suppose positive weights $m(r)$ satisfy $\sum m(r)|r|<\infty$. For any finite conjugation-invariant subset $E\subset S$ and prescribed values $a_r$ on $E$ satisfying $a_{\bar r}=\overline{a_r}$, there exist real-coefficient polynomials $p_n$ such that $p_n(r)=a_r$ on $E$, and
+\[
+\sum_{r\notin E}m(r)|r|\,|p_n(r)|^2\longrightarrow0.
+\]
+\end{lemma}
+\begin{proof}
+Choose $0<\eta<\min_{r\in E}|r|$. Then $S_0=\{r\in S:|r|\ge\eta\}$ is finite, conjugation invariant and contains $E$. For each $r\in E$ let $L_r$ be its Lagrange polynomial for all nodes in $S_0$. Define
+\[
+p_n(t)=\sum_{r\in E}a_r L_r(t)(t/r)^n.
+\]
+These polynomials have real coefficients by conjugation symmetry; their values on $S_0$ are the assigned values on $E$ and zero otherwise. On $|t|<\eta$, $|p_n(t)|\le C(\eta/\min_{E}|r|)^n$, since the finitely many $L_r$ are bounded on the closed disk. Summability yields the conclusion. This proof gives an explicit isolating sequence without a general polynomial approximation theorem.
+\end{proof}
+\begin{theorem}[Index theorem]\label{index}
+For every $\ell\ge0$, the negative spectral index $\ind(\mathcal H_\ell)$ is the number of distinct nonreal conjugate node pairs (possibly infinite), equivalently the number of distinct off-line zero quartets of $\xi$. In particular,
+\begin{equation}\label{equiv}
+\RH\iff \mathcal H_\ell\succeq0\iff M_N^{(\ell)}\succeq0\quad\text{for all }N\ge0.
+\end{equation}
+If the number is finite, the negative indices of finite sections eventually equal it. If infinite, they tend to infinity.
+\end{theorem}
+\begin{proof}
+For any real vector $x=(x_j)_{j\ge0}\in\ell^2(\N_0)$ and any node $|r|<1/2$, define the continuous linear evaluation functional $f_x(r)=\sum_{j=0}^\infty x_j r^j=\langle \overline{v(r)}, x\rangle$ (which reduces to $p(r)$ when $x$ is the finite coefficient vector of a real polynomial $p$). By Theorem \ref{trace}, the rank-one series converges absolutely in trace norm, so $\langle x,\mathcal H_\ell x\rangle=\sum_{\gamma>0} m(r) r^{\ell+1} f_x(r)^2$. Every real node contributes a nonnegative square, and every nonreal conjugate pair contributes
+\[
+2m(r)\Rea(r^{\ell+1}f_x(r)^2)=2m(r)\big(\Rea(\alpha f_x(r))^2-\Ima(\alpha f_x(r))^2\big),
+\]
+where $\alpha^2=r^{\ell+1}$. For complex vectors $x=u+iw$, the real and imaginary parts add their real quadratic forms because $\mathcal H_\ell$ is real symmetric, so the real negative index equals the complex one by the spectral theorem. Each nonreal conjugate pair contributes at most one negative direction. If there are $k<\infty$ nonreal pairs, any real negative-definite subspace of $\ell^2(\N_0)$ of dimension greater than $k$ contains a nonzero vector $x$ annihilated by all $k$ continuous real functionals $x\mapsto\Ima(\alpha_j f_x(r_j))$; then $\langle x,\mathcal H_\ell x\rangle\ge0$, a contradiction. This proves the upper bound (trivial when there are infinitely many pairs).
+
+For the lower bound, choose any $q$ distinct nonreal pairs, let $E$ be their $2q$ nodes, and for the $j$th pair prescribe $p(r_j)=i/\alpha_j$ and its conjugate at $\bar r_j$, with zero at the other selected nodes. Lemma \ref{iso} gives polynomials $p_{j,n}$ with these values and tail tending to zero. The matrix of polarized forms of their coefficient vectors converges to $\operatorname{diag}(-2m(r_1),\ldots,-2m(r_q))$ by Cauchy--Schwarz for the weighted absolute tail, since $|r|^{\ell+1}\le |r|$ here. Thus it is negative definite for large $n$, giving $q$ independent negative directions in a finite section. The indices of nested sections are nondecreasing, and this establishes both the index and the finite-section conclusions. Finally, the node reality condition of Lemma \ref{geom} is exactly RH.
+\end{proof}
+\begin{remark}
+The isolated pair determinant at shift zero equals $-4v^2(u^2+v^2)$ for $r=u+iv$ of unit multiplicity. It is not the determinant of the full matrix. Lemma \ref{iso} is what allows the contribution of an arbitrary pair to be separated asymptotically. A signed decomposition of the full operator is not by itself a proof of positivity or of exact inertia.
+\end{remark}
+\section{Stieltjes interpretation and spectral multiplicities}
+If RH holds, $G(u)=\int_0^\infty (u+t)^{-1}\,d\mu(t)$ with $\mu=\sum_{\gamma>0}m_\rho\delta_{\gamma^2}$ and $\int(1+t)^{-1}d\mu<\infty$. Conversely, if $G$ has such a Stieltjes representation for $u>0$, the resulting holomorphic extension off the negative real axis has no nonreal poles; identity of meromorphic functions and the nonzero residues in the Hadamard sum exclude all off-line nodes. This is equivalent to RH, not a new proof. The upper half-plane sign $\Ima G(u)\le0$ also excludes a nonreal pole in the upper half-plane (a punctured neighborhood of a pole realizes both signs), and conjugation excludes poles in the lower half-plane. Real-axis complete monotonicity alone does not establish the required Stieltjes representation.
+
+Under RH the scalar positive measure $\nu=\sum m_\rho r_\rho\delta_{r_\rho}$ represents the $b_k$. Polynomials are dense in $L^2(\nu)$ by compact support and polynomial approximation of continuous functions. The cyclic multiplication operator $T p(t)=tp(t)$ is bounded, positive and injective; $T^{-1}$ is unbounded with its natural dense domain. Its functional calculus yields $\sqrt{T^{-1}-u_0 I}$ with eigenvalues the distinct positive ordinates. The atom's weight $m_\rho r_\rho$ is not its eigenvector multiplicity: a scalar atomic space has one eigenvector per atom. To reproduce analytic multiplicities in a spectral determinant one must construct a separate multiplicity-expanded space (e.g. $\bigoplus_\rho\C^{m_\rho}$) and justify the determinant independently. A canonical unitary equivalence from the scalar moment space to that expanded space is not claimed.
+\section{Theta quotient and corrected absolute trace bound}
+Let $X=\{f\in H^1_{\rm loc}(\R):\int e^{2|x|}(|f|^2+|f'|^2)<\infty\}$ with the indicated Hilbert norm, $w=\rho-1/2$, and $L_w(f)=\int f(x)e^{wx}dx$. Use the classical Weil explicit formula in the normalization
+\begin{equation}\label{weil}
+q(f,g)=\sum_{w}m(w)\overline{L_{-\bar w}(f)}L_w(g),
+\end{equation}
+where all distinct zeros, upper and lower, are included. Initially this is the explicit formula on smooth compactly supported tests; it extends to $X$ by continuity. Cauchy--Schwarz against the weight and integration by parts give $\|L_w\|_{X^*}\le\sqrt2\min(1,|w|^{-1})$. The integration by parts is first valid on compact tests and extends by density. Thus $q$ is bounded Hermitian and represented by a trace-class self-adjoint $C$ with rank-one bound $2m(w)\min(1,|w|^{-2})$. Let $\phi$ be the positive even Riemann theta kernel normalized by $L_w(\phi)=\xi(1/2+w)$. Its superexponential decay gives membership of all translates in $X$. Since each zero evaluation annihilates each translate, the closed space $N_\theta=\overline{\operatorname{span}\{\phi(\cdot-h):h\in\R\}}$ is contained in $\ker C$. The quotient $Y=X/N_\theta$ carries its ordinary Hilbert quotient norm (not the possibly indefinite Weil form), and $C_Y$ is the descended self-adjoint trace-class operator. No equality $N_\theta=\ker C$ is required.
+\begin{proposition}[Corrected bound]\label{Cb}
+Unconditionally $\|C_Y\|_1\le 13\sqrt{9/8}\,b_0<0.318$.
+\end{proposition}
+\begin{proof}
+With $t=|w|^2$ we have $|1/r|=|9/4-w^2|\le9/4+t$. Hence
+\[
+\min(1,|w|^{-2})\le (13/4)|r|,
+\]
+since $(9/4+t)/\max(1,t)\le13/4$. Both upper and lower zeros contribute equally to the absolute sum. Summing the rank-one bound and applying Lemma \ref{geom} proves the inequality. The numerical bound uses the certified $b_0<0.023023$ and $\sqrt{9/8}<1.061$.
+\end{proof}
+The V19 replacement of $\sum m(w)|w|^{-2}$ by an arithmetic signed inverse-square moment is invalid without controlling off-line zeros: for $z=\gamma-i\delta$, $|z|^{-2}-\Rea(z^{-2})=2\delta^2/(\gamma^2+\delta^2)^2$. The former decimal value is withdrawn as an unconditional bound. A zero-counting tail remains $O(T^{-1}\log T)$.
+
+For completeness, the full quotient has negative index twice that of $\mathcal H_0$ when finite. The argument uses V19 zero isolation. For each zero $w$ of multiplicity $m$, set $R_w u(x)=e^{-wx}\int_{-\infty}^x e^{wt}u(t)dt$. If $L_w(u)=0$, the anti-causal expression $-e^{-wx}\int_x^\infty e^{wt}u(t)dt$ also holds; for the theta kernel and its iterates this gives superexponential tails, including derivatives by $(\partial_x+w)R_wu=u$. The Laplace transform of $R_wu$ is $L_s(u)/(w-s)$ by integration by parts and analytic continuation. Inductively $R_w^m\phi\in X$ has transform $\xi(1/2+s)/(w-s)^m$, which is nonzero at $w$ and vanishes at every other distinct zero. Normalize to $h_w$ with $L_v(h_w)=\mathbf1_{v=w}$. In each non-fixed reflection pair $w,w^*=-\bar w$, the form on evaluations is
+\[
+\frac{m(w)}2 |L_w(f)+L_{w^*}(f)|^2-\frac{m(w)}2|L_w(f)-L_{w^*}(f)|^2.
+\]
+Fixed nodes contribute positive squares. The vector $h_w-h_{w^*}$ has form $-2m(w)$, and distinct pairs yield mutually form-orthogonal witnesses. Conversely, a subspace larger than the number of non-fixed pairs contains a nonzero vector annihilated by their differences (if the number is finite), so cannot be negative definite. This establishes the index. One quartet gives two such pairs in the full space, one in each half-plane. Multiplicity does not alter the count. Reflection $Jf(x)=f(-x)$ is unitary, preserves $N_\theta$, and commutes with $C_Y$; choosing $h_w\pm Jh_w-h_{w^*}\mp Jh_{w^*}$ gives one independent negative direction in each parity sector per quartet. The corresponding upper bound follows because for parity $\pm$ the evaluations at $-w$ are $\pm L_w$, so only one independent difference is needed per quartet. Thus each parity sector has the same negative index as $\mathcal H_0$; the full index is twice this count, with the usual infinite convention.
+\section{Laplace--Erlang compression, not unitary equivalence}
+Put $a=3/2$ and $k_a(x)=(2a)^{-1}e^{-a|x|}$. On $|\Rea w|<a$ its bilateral Laplace transform is $(a^2-w^2)^{-1}$. The real even convolution powers $e_j=k_a^{*(j+1)}$ belong to $X$ (polynomial times $e^{-a|x|}$, with weak first derivative in the same weighted space) and $L_w(e_j)=r^{j+1}$. The normalization $1/3$ is essential for $a=3/2$.
+\begin{theorem}[Exact form pullback]
+For $i,j\ge0$, $q(e_i,e_j)=2b_{i+j+1}$. If $E_Nc=\sum_{j=0}^N c_j[e_j]$, then
+\[
+E_N^* C_Y E_N=2M_N^{(1)}.
+\]
+\end{theorem}
+\begin{proof}
+Since $e_i$ is real and even, $\overline{L_{-\bar w}(e_i)}=L_w(e_i)$. Substitute in \eqref{weil}; upper and lower zeros give identical sums because $r$ depends on $w^2$. The identity extends sesquilinearly to coefficients. The adjoint of $E_N$ here uses the ordinary Euclidean and quotient Hilbert inner products.
+\end{proof}
+In particular, the shifted Hankel matrix is a pullback of the even quotient form, not a coordinate matrix in a proved orthonormal basis. The matrix $M_N^{(1)}$ should not be denoted by a finite product $M_NT$ without specifying an appropriate infinite shift and boundary column. For $i,j\ge1$, the odd derivatives $e_i',e_j'\in X$ give
+\[
+q(e_i',e_j')=2(b_{i+j}-a^2 b_{i+j+1}),
+\]
+because the conjugate first factor contributes $w r^{i+1}$ and the second contributes $-w r^{j+1}$, and $-w^2=r^{-1}-a^2$. The restriction $i,j\ge1$ avoids the derivative jump of $e_0$ at zero. Applying $(a^2-\partial_x^2)e_0=\delta_0$ is a distributional identity; $\delta_0\notin X$, so it does not give an unshifted Gram identity on $Y$. Off RH, $r^{-1}$ is complex, so a claimed positive inverse shift is also unjustified. Theorem \ref{index} proves the unshifted and shifted criteria directly, without these assertions.
+\section{Pole elimination and no-go results}
+For compact smooth $f$ define $Q(f)=q(f,f)$, $M_\pm(f)=\int e^{\pm x/2}f(x)dx$, and $T_af(x)=f(x+a)$. In the V18 normalization the arithmetic form is
+\begin{align*}
+Q(f)={}&c\|f\|_2^2+\int_0^\infty k(a)\|T_af-f\|_2^2 da\\
+&-2\sum_{n\ge2}\frac{\Lambda(n)}{\sqrt n}\Rea\langle f,T_{\log n}f\rangle+2\Rea(M_+(f)\overline{M_-(f)}),\\
+c={}&\psi(1/4)-\log\pi,\qquad k(a)=\frac{e^{-a/2}}{1-e^{-2a}}.
+\end{align*}
+The formula follows from the classical explicit formula; the archimedean difference term is the integral form of $\Rea\psi(1/4+it/2)-\log\pi$. Continuity in $X$ follows from $\|T_af-f\|_2\le\min(a\|f'\|_2,2\|f\|_2)$, the weighted correlation bound $|\langle f,T_ag\rangle|\le e^{-|a|}\|f\|_X\|g\|_X$, and continuity of the pole moments.
+\begin{proposition}[Pole elimination]
+For every $f\in X$, one can remove its two pole moments by subtracting a combination of two null translates $\phi(\cdot\mp h)$, $h>0$, without changing $Q$. On compact smooth tests, the functions with both moments zero are exactly $D(C_c^\infty)$, where $D=\partial_x^2-1/4$.
+\end{proposition}
+\begin{proof}
+The matrix of the two moment vectors of the translates is $\frac12\left(\begin{smallmatrix}e^{h/2}&e^{-h/2}\\e^{-h/2}&e^{h/2}\end{smallmatrix}\right)$, using $\xi(0)=\xi(1)=1/2$, and has determinant $\sinh(h)/2>0$. Nullity follows from the zero evaluations. Integration by parts shows $M_\pm(Dg)=0$. Conversely, for a compact smooth $f$ with zero moments set $g(x)=-\int e^{-|x-y|/2}f(y)dy$. The kernel has derivative jump one at zero, hence $Dg=f$. The moments ensure $g$ vanishes outside the convex hull of the support of $f$, and the differential equation gives smoothness. For general $f\in X$ after null subtraction, approximate by compact smooth functions in $X$, correcting both moments by two fixed compact smooth translated bumps with invertible moment matrix; the correction coefficients tend to zero. Thus positivity on $D(C_c^\infty)$ is equivalent to positivity on $X$, and by the index theorem for the quotient to RH.
+\end{proof}
+\begin{theorem}[No nonnegative endpoint-difference kernel]
+There is no nonnegative Borel measure $\nu$ on $\R^2$ for which $Q(\phi v)=\iint|v(x)-v(y)|^2d\nu$ for every compact smooth $v$.
+\end{theorem}
+\begin{proof}
+Use cutoffs $v_{h,R}=\chi_R\phi(\cdot-h)/\phi$; then $\phi v_{h,R}\to\phi(\cdot-h)$ in $X$, so $Q(\phi v_{h,R})\to0$. Fatou's lemma implies equality of the ratios at $x,y$ almost everywhere for each $h$. Apply this to a countable sequence of $h$ tending to zero, then analyticity in $h$ extends the equality to every real $h$ on a common full-measure set. If $x\ne y$, this would imply $\phi(t+y-x)=c_0\phi(t)$ for all $t$ and some positive $c_0$; integration forces $c_0=1$, impossible for a positive integrable function. Thus $\nu$ is concentrated on the diagonal and its difference form vanishes identically. But for a real even nonzero compact bump supported in an interval of length $\epsilon<\log 2$ all prime overlaps vanish, the pole contribution is nonnegative, and for $a\in(\epsilon,1/8)$ the translates have disjoint support. Since $k(a)\ge1/(4a)$ on that interval, $Q(f)\ge[c+\frac12\log(1/(8\epsilon))]\|f\|^2>0$ for sufficiently small $\epsilon$. As $f=\phi v$ with compact smooth $v$, this is a contradiction.
+\end{proof}
+The theorem rules out this endpoint-difference form only, not all nonlocal square factorizations. The V18 energy-ratio sharpness likewise excludes constants below one: if $Q(\phi v)=E(v)-E_{\rm pole}(v)$ with the V17 positive pole energy, the cutoff translated null directions give $Q\to0$ and $E_{\rm pole}\to E_{\rm pole}(\phi_h/\phi)>0$ for small nonzero $h$ by theta-tail domination, so $\sup E_{\rm pole}/E\ge1$. This does not prove the opposite inequality. We retain the sharpness statement with its V17 energy identity and domain hypotheses, not as an unconditional equality of the supremum to one.
+\section{Quantitative limits of finite detection}
+\begin{theorem}[Finite tests cannot detect every synthetic quartet]\label{finite}
+Suppose the actual finite $M_N^{(0)}$ is positive definite. For any fixed $0<|\delta|<1/2$, multiplying $\xi$ by the reflection-symmetric quartet polynomial with zeros $1/2\pm\delta\pm i\gamma$ preserves positivity of this finite matrix for all sufficiently large $\gamma$. The same holds simultaneously for any finite family of strictly positive moment sections and any fixed positive diagonal congruences.
+\end{theorem}
+\begin{proof}
+The quartet adds a conjugate node pair $r,\bar r$ to the moment sequence. The induced perturbation of the full Hankel operator satisfies $\|\Delta\mathcal H_0\|_1\le2|r|/(1-|r|^2)=O(\gamma^{-2})$. The finite compression has operator norm no greater than this bound. When this is smaller than $\lambda_{\min}(M_N^{(0)})>0$, the perturbed matrix remains positive definite by the Rayleigh quotient. Fixed finite shifts or congruences change the bound by fixed factors and preserve convergence to zero. Yet Theorem \ref{index}, applied to the perturbed set, forces a negative direction in a sufficiently large section, since the quartet is off line. The synthetic function need not have the zeta Euler product, and is not asserted to be an admissible competing zeta function.
+\end{proof}
+For the isolated pair, $b_0=2u,b_1=2(u^2-v^2),b_2=2u(u^2-3v^2)$ with $r=u+iv$, so its determinant is $-4v^2(u^2+v^2)$. In original coordinates this equals
+\[
+-\frac{16\gamma^2\delta^2}{[(9/4+\gamma^2-\delta^2)^2+4\gamma^2\delta^2]^3}\sim -16\delta^2\gamma^{-10}.
+\]
+The full matrix may mask this negative direction. Even with RH, no uniform positive lower spectral gap for $\mathcal H_0$ on infinite-dimensional $\ell^2$ is possible because it is compact. Precision, normalization and finite test size must therefore be reported separately from global conclusions.
+\section{Independent interval benchmarks}\label{sec:cert}
+To eliminate single-implementation risk, the V21.1 release cross-certifies all 64 moments $b_0,\ldots,b_{63}$ and all 32 unshifted and shifted $LDL^T$ Cholesky pivots using two completely independent rigorous interval-arithmetic pipelines, both reproducible in a single command via \texttt{verify\_all.py} with zero zeta-zero database input:
+\begin{enumerate}
+\item \emph{Zero-dependency directed Python Decimal Euler--Maclaurin engine} (\texttt{verification/decimal\_certify.py}): uses exact rational Bernoulli numbers generated via \texttt{fractions.Fraction}, analytic Euler--Maclaurin remainder bounds, and outward-rounded 420-digit (and cross-checked 480-digit) Decimal intervals.
+\item \emph{Native 1500-bit ($\sim 451$-digit) FLINT/Arb complex ball power-series engine} (\texttt{verification/arb/arb\_certify\_v21.py}, \texttt{python-flint 0.9.0}): evaluates $\log\xi(1/2+\sqrt{u_0+x})$ directly via \texttt{acb\_series}, checks 100\% non-empty interval overlap across all 64 moments against the Decimal Euler--Maclaurin certificate (maximum relative discrepancy $2.576\times 10^{-242}$), certifies all $32/32$ positive $LDL^T$ pivots for $\ell\in\{0,1\}$, and runs the $8\times3$ synthetic quartet detection-horizon grid and $d=16$ multi-scale scan.
+\end{enumerate}
+
+The Decimal interval run uses $K=2d$, $N=256$, $M=160$ at 420 digits (Euler--Maclaurin parameters $N,M$, not Hankel dimensions). Both pipelines perform interval $LDL^T$ on the scaled matrix $S_{ij}=200^{i+j}b_{i+j+\ell}/b_\ell$ for $\ell=0,1$. A positive lower endpoint for each pivot is sufficient by the exact $LDL^T$ identity. Both independent engines certify all 32 pivots for both shifts. Conservative outward lower bounds are:
+\begin{center}
+\begin{tabular}{rll}\toprule
+Dimension & Unshifted last pivot $\ge$ & Shifted last pivot $\ge$\\\midrule
+1 & $9.99999999\,10^{-1}$ & $9.99999999\,10^{-1}$\\
+8 & $2.53598228\,10^{-13}$ & $4.39414513\,10^{-14}$\\
+16 & $2.66033827\,10^{-36}$ & $1.92879052\,10^{-37}$\\
+32 & $1.68214089\,10^{-94}$ & $5.02538810\,10^{-96}$\\\bottomrule
+\end{tabular}
+\end{center}
+The full endpoint strings, parameters, and code are in the release. These are finite certificates, not a proof of universal positivity. Both independent implementations and their analytic error bounds remain open to external audit.
+\subsection{Analytic error budget}
+For $\Rea s>1$, Euler--Maclaurin gives
+\begin{align*}
+\zeta(s)={}&\sum_{n=1}^{N-1}n^{-s}+\frac{N^{1-s}}{s-1}+\frac12N^{-s}\\
+&+\sum_{k=1}^M\frac{B_{2k}}{(2k)!}(s)_{2k-1}N^{-s-2k+1}+R_M(s).
+\end{align*}
+Here $(s)_j=s(s+1)\cdots(s+j-1)$ and the standard periodic Bernoulli remainder has bound
+\[
+|R_M(s)|\le \frac{2\zeta(2M)}{(2\pi)^{2M}}\frac{|(s)_{2M}| N^{1-\Rea s-2M}}{\Rea s+2M-1}.
+\]
+The bound follows by the Fourier series bound on the periodic Bernoulli polynomial and integrating the magnitude of the $2M$th derivative. For $|s-2|=1/2$, use $\zeta(2M)<2$, $\pi>3$, and $|(s)_{2M}|\le(2M+2)!/2$. Dropping the extra negative power of $N$ and the denominator gives a rational upper bound $E=2(2M+2)!/(6N)^{2M}$. Cauchy's estimate bounds the error of the $j$th Taylor coefficient at $s=2$ by $2^j E$. Each finite Taylor term is evaluated by interval operations, using $n^{-2-t}=n^{-2}\sum(-t\log n)^j/j!$. The EM correction polynomial shares the factor $N^{-t}$, allowing a single series convolution. The code uses the same EM formula at the positive integers for $\zeta(j)$ with its pointwise remainder bound; for Euler's constant take the constant Laurent term at $s=1$ with remainder bounded by $4(2M)!/(6N)^{2M}$. Machin's formula for $\pi$ uses alternating rational arctangent sums with first-omitted-term bounds.
+
+The formal series $\log\zeta(2+t)=\sum L_j t^j$ for $j\ge1$ is obtained using $ZL'=Z'$; since $Z_0>0$ each interval denominator excludes zero. Add the Taylor series for $\log(2+t)$, $\log(1+t)$, $-(2+t)\log\pi/2$, and $\log\Gamma(1+t/2)$. For the last, use the convergent series $-\gamma_E t/2+\sum_{j\ge2}(-1)^j\zeta(j)t^j/(j2^j)$ near zero. With $x=u-u_0=t(3+t)$, Lagrange inversion gives the exact rational coefficient
+\[
+[x^n]t^j=\frac{j}{n}(-1)^{n-j}\binom{2n-j-1}{n-j}3^{-(2n-j)},\qquad 1\le j\le n.
+\]
+Thus no numerical derivatives, branch continuation or zero data enter the interval path. The moments are $(-1)^{n-1}n[x^n]\log\xi(2+t(x))$ for $n=k+1$. Interval arithmetic uses floor/ceiling operations, correctly rounded Decimal logarithms expanded outward by one representable number, and exact integer/rational inputs. Reported bounds are endpoint-based, never midpoint-based.
+\subsection{Synthetic quartet audit}
+The synthetic tests add $2\Rea(r^{k+1})$ to the certified $b_k$. For rational $\gamma,\delta$ this contribution is rational, computed exactly prior to interval addition. A strictly negative final pivot preceded by strictly positive pivots is a certified negative quadratic direction; a positive sequence proves the altered finite matrix positive definite, not the absence of the injected quartet. Results through dimension 32:
+\begin{center}
+\begin{tabular}{rrrr}\toprule
+$\gamma$ & $\delta=0.25$ & $\delta=0.001$ & $\delta=10^{-6}$\\\midrule
+3 & 3 & 4 & 6\\
+6 & 3 & 5 & 7\\
+10 & 4 & 7 & 9\\
+14.134725 & 4 & 7 & 10\\
+100 & $>32$ & $>32$ & $>32$\\
+1000 & $>32$ & $>32$ & $>32$\\
+$10^6$ & $>32$ & $>32$ & $>32$\\
+$3000000000001$ & $>32$ & $>32$ & $>32$\\\bottomrule
+\end{tabular}
+\end{center}
+Entries are first negative-pivot dimensions, or $>32$ for certified positive definiteness through 32. The high ordinate is just above the published verified height of $3\cdot10^{12}$ \cite{PT}; this is not a claim of actual off-line zeros. The synthetic experiment is a falsification control for the finite test, not a test of the Euler product of the perturbed function.
+\section{Multi-scale coordinates and the remaining independent question}
+For $a>1/2$ define $r_\rho(a)=(a^2+z_\rho^2)^{-1}$ at $s=1/2+a$. The nodes satisfy positive real part, absolute summability, and injectivity. They need not have $|r|<1$ for all $a$ by the strip bound alone; choose a geometric scaling $\kappa(a)>0$ so $|\kappa(a) r|<1$, or restrict to $a^2>5/4$. The same index proof applies after scaling the nodes (positive congruence up to a scalar). Moreover
+\[
+r_\rho(b)=\frac{r_\rho(a)}{1+(b^2-a^2)r_\rho(a)}.
+\]
+Thus varying scales gives different coordinates of the same zero set, not independent zero-exclusion information. The illustrative numerical study in the package compares dimension 16 at seven $a$ values using diagonal scale $a^2+200$. Last pivots improve markedly for large $a$ under that chosen scale, but pivots are basis dependent; a true conditioning comparison needs norms, eigenvalue ratios or backward error under a specified normalization. The analytic strip estimates, precision requirements, and high-ordinate masking must be investigated before drawing conclusions from the scale scan.
+
+The remaining independent arithmetic task is to prove, directly from \eqref{arith} or the explicit formula, the universal nonnegativity of $\mathcal H_0$ (equivalently the positive Stieltjes representation). On the pole-free test class, it takes the concrete form
+\[
+2\sum_{n\ge2}\frac{\Lambda(n)}{\sqrt n}\Rea\langle Dg,T_{\log n}Dg\rangle
+\le c\|Dg\|_2^2+\int_0^\infty k(a)\|T_aDg-Dg\|_2^2 da
+\]
+for every compact smooth $g$. No proof of this inequality from arithmetic alone is given. A positive factorization must annihilate all theta translates and must avoid the endpoint-difference obstruction. Constructing a square root of an already assumed positive operator or selecting only critical-line zeros would be circular.
+
+\paragraph{Release status.} V21.1's mathematical proofs are classical written arguments; a lightweight Lean 4 scalar-inequality companion script (\texttt{verification/lean/EntangledZerosV21.lean}) is provided strictly for algebraic sanity checks and is not claimed as a full operator-theoretic Lean formalization (see \texttt{MATHEMATICAL\_STATUS.md} for the exact tier and analytic-hypothesis audit). Both the zero-dependency 420-digit directed Python Decimal Euler--Maclaurin certificates (\texttt{verification/decimal\_certify.py}) and the independent 1500-bit ($\sim 451$-digit) native FLINT/Arb complex ball power-series certificates (\texttt{verification/arb/arb\_certify\_v21.py}, \texttt{python-flint 0.9.0}) execute end-to-end via \texttt{python verify\_all.py} across all 64 moments ($b_0,\ldots,b_{63}$) and all 32 unshifted and shifted Cholesky pivots, confirming 100\% interval overlap and $2.576\times 10^{-242}$ maximum relative discrepancy. The separate companion physics note derives the general local semiclassical confinement-tilted multiplicity law $\alpha(m)=(4m-3)/(4m-2)$ independently of RH. All prior V1--V20 records are preserved unchanged. Public release, independent referee review, and full formal proof coverage from complex-analysis primitives remain separate gates.
+\begin{thebibliography}{9}
+\bibitem{BL} E. Bombieri and J. C. Lagarias, Complements to Li's criterion for the Riemann hypothesis, J. Number Theory 77 (1999), 274--287. \url{https://doi.org/10.1006/jnth.1999.2392}.
+\bibitem{SuzukiScrew} M. Suzuki, Aspects of the screw function corresponding to the Riemann zeta-function. \url{https://doi.org/10.1112/jlms.12785}.
+\bibitem{SuzukiHilbert} M. Suzuki, On the Hilbert space derived from the Weil distribution. \url{https://arxiv.org/abs/2301.00421}. See also The local Weil explicit formula and related structures, \url{https://arxiv.org/abs/2611.33001} (preprint, November 2026).
+\bibitem{CC} A. Connes and C. Consani, Weil positivity and Trace formula, the archimedean place. \url{https://arxiv.org/abs/2006.13771}.
+\bibitem{PT} D. Platt and T. Trudgian, The Riemann hypothesis is true up to $3\cdot10^{12}$, Bull. London Math. Soc. 53 (2021). \url{https://doi.org/10.1112/blms.12460}.
+\bibitem{Sutherland} A. Sutherland, Verification files for the Lean proof of the Riemann Hypothesis, November 2026, \url{https://math.mit.edu/~drew/grh/}.
+\bibitem{SutherlandShort} A. Sutherland, Verification files for the shorter Lean proof of RH and GRH, November 2026, \url{https://math.mit.edu/~drew/shortgrh/}.
+\bibitem{Clay} Clay Mathematics Institute, Riemann Hypothesis, accessed 27 November 2026. \url{https://www.claymath.org/millennium/riemann-hypothesis/}.
+\end{thebibliography}
+\end{document}

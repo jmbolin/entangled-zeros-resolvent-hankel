@@ -1,0 +1,228 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Hausdorff Resolvent--Hankel Operators, Landau--Siegel Zero Separation,\\
+and Certified $d = 64$ Positivity for Ten Completed Dirichlet $L$-Functions}
+\author{Jason Matthew Bolin\\
+ORCID: 0009-0003-6792-0370}
+\date{9 December 2026 (Entangled Zeros V22.1 Audited Release)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We extend the resolvent--Hankel operator framework of Bolin (Entangled Zeros IV / V21.1) from the Riemann zeta function at dimension $d = 32$ to primitive Dirichlet $L$-functions $L(s,\chi)$ at dimension $d = 64$, with explicit attention to canonical-product hypotheses, basis-change stability, and the methodological boundary between finite certificates and all-dimensions equivalences. First, we give a self-contained Hadamard-product derivation of the symmetrized resolvent moments $b_k(\chi)$ for every real primitive $\xi(s,\chi)$ and every complex conjugate pair $\Xi_{\chi,\bar{\chi}}(s) = \xi(s,\chi)\xi(s,\bar{\chi})$, proving exact cancellation of the linear Hadamard exponential factor and unconditional self-adjoint trace-class membership $\|H_0(\chi)\|_1 \le \sqrt{2}\,b_0(\chi)$. Second, we prove that the two-matrix Stieltjes criterion $(M_d^{(0)}, M_d^{(1)}) \succeq 0$ is structurally blind to real Landau--Siegel zeros $\rho = \tfrac{1}{2} \pm \delta$ ($0 < \delta < \tfrac{1}{2}$), whereas adjoining the upper-boundary Hausdorff Hankel matrix $M_d^{(\mathrm{upper})} = (u_0^{-1} b_{i+j} - b_{i+j+1})$ yields an all-dimensions equivalence to GRH for $\Xi_\chi$ without assuming non-vanishing on $(0,1)$, and detects any real Landau--Siegel zero with exponential amplification $(u_0/(u_0-\delta^2))^{2k}$. Third, we establish exact congruence invariance and exact $4^{2k-1}$ minimax pivot amplification ($10^{75.2575}\times$ at $d = 64$) for the Shifted Chebyshev Hankel+Toeplitz Gram matrix $G_d^{(\mathrm{Cheb})}(R)$ under unit $L^\infty$-normalized diagonal trace $\le d$, while explicitly proving via a fixed-precision interval-width audit ($600\text{--}2000$ bits) that when Chebyshev moments are converted from monomial moments $b_m$, end-to-end interval certification reaches identical maximum dimension $d_{\max}$ due to $4^k$ conversion cancellation. Fourth, using two independent interval-arithmetic engines---a zero-dependency pure-Python 720-digit directed Decimal Euler--Maclaurin certifier and a native 3600-bit FLINT/Arb Hurwitz power-series engine with SHA-256 provenance hashing---we certify $(G_{64}^{(0)}, G_{64}^{(1)}, G_{64}^{(\mathrm{upper})}) \succ 0$ across $10$ completed $L$-functions ($q \in \{1,3,4,5,7,8,12\}$), with $129$-moment interval overlap $\le 1.65 \times 10^{-450}$ and Hurwitz agreement $\le 4.97 \times 10^{-1083}$. Finite-dimensional positivity at $d = 64$ is a rigorous finite certificate and does not derive the all-dimensions ($d \to \infty$) positivity conclusion within this finite-moment framework (distinct from the November 2026 Lean-verified RH/GRH proofs).
+\end{abstract}
+
+\section{Introduction, Context, and Methodological Scope}
+Following the November 21, 2026 Lean community announcement of a formally verified proof of the Riemann Hypothesis and the associated Dirichlet-GRH verification account \cite{LeanRH2026,Rubinstein2026}, the scientific role of an independent operator-theoretic and interval-certification framework must be stated with precision. The present paper does not claim to establish RH or GRH from finite-dimensional matrices; rather, it contributes (i) an explicit resolvent--Hankel operator formulation for real and complex-paired primitive Dirichlet $L$-functions with unconditional trace-class bounds, (ii) a structural proof that two-matrix Stieltjes criteria are blind to real Landau--Siegel zeros while a third Hausdorff upper-boundary Hankel matrix separates them exponentially, (iii) an exact algebraic analysis and empirical interval-width audit of Shifted Chebyshev Hankel+Toeplitz basis transformations, and (iv) independently replayable $d = 64$ interval certificates across ten completed $L$-functions computed purely from arithmetic derivatives at $s_0 = 2$ without zero tables.
+
+This framework is distinct from classical Li-type positivity criteria \cite{Li1997,BombieriLagarias1999} (which expand at $s = 1$ in the Möbius variable $1 - 1/\rho$) and from Masatoshi Suzuki's recent local Weil-form approach \cite{Suzuki2026}, which investigates local Weil quadratic forms via reproducing-kernel Hilbert spaces, canonical systems, and boundedness characterizations rather than Taylor-moment Hankel matrices at a fixed real point $s_0 = 2$.
+
+\section{Canonical Product, Moment Identity, and Trace-Class Operators}
+Let $\chi \pmod q$ be a primitive Dirichlet character of conductor $q > 1$ and parity $\mathfrak{a} \in \{0,1\}$ defined by $\chi(-1) = (-1)^{\mathfrak{a}}$. The completed $L$-function
+\[
+\xi(s,\chi) := \left(\frac{q}{\pi}\right)^{\frac{s+\mathfrak{a}}{2}} \Gamma\!\left(\frac{s+\mathfrak{a}}{2}\right) L(s,\chi)
+\]
+is an entire function of order $1$ with no zeros outside the critical strip $0 < \operatorname{Re}(s) < 1$ and satisfies the functional equation $\xi(1-s,\chi) = \varepsilon(\chi)\,\xi(s,\bar{\chi})$ with root number $|\varepsilon(\chi)| = 1$ (and $\varepsilon(\chi) = +1$ whenever $\chi = \bar{\chi}$ is real).
+
+\begin{definition}[Symmetrized Completed $L$-Function]
+Define the self-dual entire function $\Xi_\chi(s)$ of order $1$ by
+\[
+\Xi_\chi(s) := \begin{cases}
+\xi(s) = \tfrac{1}{2} s(s-1)\pi^{-s/2}\Gamma(s/2)\zeta(s), & q = 1,\\
+\xi(s,\chi), & \chi = \bar{\chi} \text{ (real primitive)},\\
+\xi(s,\chi)\,\xi(s,\bar{\chi}), & \chi \neq \bar{\chi} \text{ (complex primitive conjugate pair)}.
+\end{cases}
+\]
+\end{definition}
+
+\begin{lemma}[Canonical Product and Cancellation of the Linear Exponential Factor]\label{lem:hadamard}
+For every primitive character $\chi$ (and $q = 1$), $\Xi_\chi(s)$ satisfies both $\Xi_\chi(1-s) = \Xi_\chi(s)$ and $\overline{\Xi_\chi(\bar{s})} = \Xi_\chi(s)$. Let $u = (s - \tfrac{1}{2})^2$ and write every nontrivial zero $\rho$ of $\Xi_\chi$ as $\rho = \tfrac{1}{2} + i z_\rho$ (so $(\rho - \tfrac{1}{2})^2 = -z_\rho^2$). Let $m_0 \in 2\mathbb{N}_0$ be the order of vanishing of $\Xi_\chi$ at $s = \tfrac{1}{2}$. Then $F_\chi(u) := \Xi_\chi(\tfrac{1}{2} + \sqrt{u})$ is an entire function of $u$ of order $\tfrac{1}{2}$, real on $\mathbb{R}$, with absolutely convergent canonical product
+\begin{equation}\label{eq:hadamard_u}
+F_\chi(u) = C_\chi\, u^{m_0/2} \prod_{\{\rho, 1-\rho\},\; \rho \neq 1/2} \left(1 + \frac{u}{z_\rho^2}\right),
+\end{equation}
+with no residual exponential factor $e^{B s}$. For any fixed $u_0 = a^2 > \tfrac{1}{4}$ ($s_0 = \tfrac{1}{2} + a > 1$) and $r_\rho := (u_0 + z_\rho^2)^{-1}$, the power series of $\log(F_\chi(u_0 + x)/F_\chi(u_0))$ converges absolutely on $|x| < u_0 - \tfrac{1}{4}$, and its arithmetic Taylor moments
+\begin{equation}\label{eq:moments}
+b_k(\chi) := (-1)^k (k+1) [x^{k+1}] \log\!\left(\frac{F_\chi(u_0 + x)}{F_\chi(u_0)}\right) = \frac{1}{2} \sum_{\rho} r_\rho^{k+1} \qquad (k \ge 0)
+\end{equation}
+are real and absolutely convergent, where the sum runs over all nontrivial zeros $\rho$ of $\Xi_\chi$ counted with their analytic multiplicity.
+\end{lemma}
+
+\begin{proof}
+Since $\varepsilon(\chi) = +1$ for real $\chi$ and $\varepsilon(\chi)\varepsilon(\bar{\chi}) = |\varepsilon(\chi)|^2 = 1$ for complex $\chi$, $\Xi_\chi(1-s) = \Xi_\chi(s)$. Because $\overline{L(\bar{s},\chi)} = L(s,\bar{\chi})$, $\overline{\Xi_\chi(\bar{s})} = \Xi_\chi(s)$. Thus $\Xi_\chi(\tfrac{1}{2}+w)$ is an even entire function of $w = s - \tfrac{1}{2}$ of order $1$, which implies that $F_\chi(u) = \Xi_\chi(\tfrac{1}{2} + \sqrt{u})$ is an entire function of $u = w^2$ of order $\tfrac{1}{2}$ (and any zero at $w = 0$ has even multiplicity $m_0$). By Hadamard's factorization theorem for entire functions of order $\tfrac{1}{2} < 1$, the canonical product has genus $0$ and admits no polynomial exponential factor $e^{P(u)}$ of degree $\ge 1$, giving \eqref{eq:hadamard_u} directly (equivalently, pairing $\rho$ with $1-\rho$ in the order-$1$ Hadamard product of $\Xi_\chi(s)$ forces $B_\chi = -\tfrac{1}{2}\sum_{\{\rho, 1-\rho\}}(\rho^{-1} + (1-\rho)^{-1})$, where the paired sum converges absolutely).
+
+By the Riemann--von Mangoldt zero-counting bound $N(T, \chi) = O(T\log(qT))$, $\sum_\rho |z_\rho|^{-2} < \infty$, so $\sum_\rho |r_\rho| < \infty$. For every critical-strip zero $|\operatorname{Re}(\rho) - \tfrac{1}{2}| < \tfrac{1}{2}$, we have $\operatorname{Re}(u_0 + z_\rho^2) > u_0 - \tfrac{1}{4} > 0$, hence $|r_\rho| < (u_0 - \tfrac{1}{4})^{-1}$ uniformly. Differentiating the logarithm of \eqref{eq:hadamard_u} term-by-term at $u = u_0 + x$ on $|x| < u_0 - \tfrac{1}{4}$ yields
+\[
+\log\!\left(\frac{F_\chi(u_0 + x)}{F_\chi(u_0)}\right) = \frac{1}{2}\sum_\rho \log(1 + r_\rho x) = \sum_{n=1}^\infty \frac{(-1)^{n-1}}{n} \left(\frac{1}{2}\sum_\rho r_\rho^n\right) x^n,
+\]
+since each unordered pair $\{\rho, 1-\rho\}$ shares the same $z_\rho^2$ (and $m_0/2$ copies of $u$ contribute $\tfrac{m_0}{2} u_0^{-n} = \tfrac{1}{2} m_0 r_{1/2}^n$). Extracting $(-1)^k (k+1)[x^{k+1}]$ gives \eqref{eq:moments}. Reality of $b_k(\chi)$ follows because $F_\chi(u)$ is real on $\mathbb{R}$ (equivalently, non-real atoms occur in conjugate pairs $\{r_\rho, \bar{r}_\rho\}$ with equal multiplicity).
+\end{proof}
+
+\begin{proposition}[Unconditional Self-Adjoint Trace-Class Hankel Operators]\label{prop:trace}
+Fix $u_0 = 9/4$ ($s_0 = 2$). For every primitive character $\chi$ (and $q = 1$) and every integer $\ell \ge 0$, the infinite Hankel matrix $H_\ell(\chi) := \bigl(b_{i+j+\ell}(\chi)\bigr)_{i,j \ge 0}$ defines a bounded, self-adjoint, trace-class operator on complex $\ell^2(\mathbb{N}_0)$ unconditionally without assuming GRH, satisfying
+\[
+\|H_\ell(\chi)\|_1 \le 2^{-\ell}\sqrt{2}\, b_0(\chi).
+\]
+Furthermore, by the polynomial-isolation argument of Bolin (Entangled Zeros IV, Theorem~4.2), whenever $\Xi_\chi$ has no real zeros in $(0,1)\setminus\{\tfrac{1}{2}\}$, the negative spectral index $\operatorname{ind}(H_\ell(\chi))$ equals the number of \emph{distinct} non-real conjugate atom pairs (i.e., distinct off-line complex quartet locations; analytic multiplicity scales the atom weight but does not create additional negative eigendirections).
+\end{proposition}
+
+\begin{proof}
+Every nontrivial zero $\rho = \tfrac{1}{2} + \delta + i\gamma$ lies in $|\delta| < \tfrac{1}{2}$, so $\operatorname{Re}(u_0 + z_\rho^2) = \tfrac{9}{4} + \gamma^2 - \delta^2 > 2 + \gamma^2$ and $|\operatorname{Im}(u_0 + z_\rho^2)| = 2|\gamma\delta| < |\gamma|$. Therefore $|r_\rho| < \tfrac{1}{2}$, $(1 - |r_\rho|^2)^{-1} < 4/3$, and $|\operatorname{Im}(u_0+z_\rho^2)|/\operatorname{Re}(u_0+z_\rho^2) < |\gamma|/(2+\gamma^2) \le (2\sqrt{2})^{-1}$, giving $|r_\rho| \le \sqrt{9/8}\,\operatorname{Re}(r_\rho)$. With $v(r) := (r^j)_{j \ge 0} \in \ell^2(\mathbb{N}_0)$ ($\|v(r)\|_2^2 = (1 - |r|^2)^{-1}$), the rank-one transpose operators $v(r)v(r)^T : x \mapsto v(r)\langle\overline{v(r)}, x\rangle$ satisfy $\|v(r)v(r)^T\|_1 = (1-|r|^2)^{-1}$. Hence the series $H_\ell(\chi) = \tfrac{1}{2}\sum_\rho r_\rho^{\ell+1} v(r_\rho)v(r_\rho)^T$ converges absolutely in trace norm with
+\[
+\|H_\ell(\chi)\|_1 \le \frac{1}{2}\sum_\rho \frac{|r_\rho|^{\ell+1}}{1 - |r_\rho|^2} \le 2^{-\ell}\cdot \frac{4}{3}\cdot\sqrt{\frac{9}{8}}\left(\frac{1}{2}\sum_\rho \operatorname{Re}(r_\rho)\right) = 2^{-\ell}\sqrt{2}\,b_0(\chi).
+\]
+Since $b_k(\chi) \in \mathbb{R}$, $H_\ell(\chi)$ has real symmetric matrix entries and is bounded on $\ell^2(\mathbb{N}_0)$, hence self-adjoint on all of $\ell^2(\mathbb{N}_0)$.
+\end{proof}
+
+\section{Hausdorff Triple GRH Equivalence and Landau--Siegel Zero Separation}
+For $t_\rho := u_0 r_\rho = \frac{u_0}{u_0 + z_\rho^2}$ and $\rho = \tfrac{1}{2} + \delta + i\gamma$ ($|\delta| < \tfrac{1}{2}$):
+\begin{itemize}
+\item On-line zero ($\delta = 0$): $t_\rho = \frac{u_0}{u_0 + \gamma^2} \in (0, 1]$, i.e., $r_\rho \in (0, u_0^{-1}]$.
+\item Complex off-line quartet ($\delta \neq 0, \gamma \neq 0$): $r_\rho \notin \mathbb{R}$.
+\item Real Landau--Siegel zero ($0 < |\delta| < \tfrac{1}{2}, \gamma = 0$): $z_\rho^2 = -\delta^2 < 0$, hence $r_\rho = (u_0 - \delta^2)^{-1} \in (u_0^{-1}, (u_0 - \tfrac{1}{4})^{-1}) \subset (0, \infty)$ and $t_\rho = \frac{u_0}{u_0 - \delta^2} > 1$.
+\end{itemize}
+
+\begin{theorem}[All-Dimensions Hausdorff Triple Equivalence and Landau--Siegel Separation]\label{thm:hausdorff}
+Fix $u_0 = a^2 > \tfrac{1}{4}$. For any primitive character $\chi$ (or $q = 1$), define the three $d \times d$ Hankel matrices
+\[
+M_d^{(0)}(\chi) := \bigl(b_{i+j}(\chi)\bigr), \qquad
+M_d^{(1)}(\chi) := \bigl(b_{i+j+1}(\chi)\bigr), \qquad
+M_d^{(\mathrm{upper})}(\chi) := \bigl(u_0^{-1} b_{i+j}(\chi) - b_{i+j+1}(\chi)\bigr).
+\]
+Then:
+\begin{enumerate}
+\item \textbf{All-Dimensions Equivalence:} All nontrivial zeros of $\Xi_\chi(s)$ satisfy $\operatorname{Re}(\rho) = \tfrac{1}{2}$ if and only if $M_d^{(0)}(\chi) \succeq 0$, $M_d^{(1)}(\chi) \succeq 0$, and $M_d^{(\mathrm{upper})}(\chi) \succeq 0$ for \emph{all} $d \ge 1$.
+\item \textbf{Landau--Siegel Zero Blindness of $(M_d^{(0)}, M_d^{(1)})$ and Exponential Amplification in $M_d^{(\mathrm{upper})}$:} If $\Xi_\chi$ possesses a real off-line zero pair $\{\tfrac{1}{2}+\delta, \tfrac{1}{2}-\delta\}$ ($0 < \delta < \tfrac{1}{2}$) and all other zeros lie on $\operatorname{Re}(s) = \tfrac{1}{2}$, then $M_d^{(0)}(\chi) \succ 0$ and $M_d^{(1)}(\chi) \succ 0$ for every $d \ge 1$, whereas $M_d^{(\mathrm{upper})}(\chi)$ becomes indefinite for every integer
+\[
+d > 1 + \frac{u_0}{2\delta^2}\ln\!\left(\frac{u_0^2\, b_0(\chi)}{\delta^2}\right).
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+$(\Rightarrow)$ If every zero lies on $\operatorname{Re}(\rho) = \tfrac{1}{2}$, then $r_\rho \in (0, u_0^{-1}]$, so $w(r_\rho) \ge 0$ for $w(r) \in \{1, r, u_0^{-1}-r\}$ and $c^* M_d^{(w)}(\chi) c = \tfrac{1}{2}\sum_\rho w(r_\rho) r_\rho |P(r_\rho)|^2 \ge 0$ for all $c \in \mathbb{C}^d$.
+$(\Leftarrow)$ Conversely, if $M_d^{(0)}, M_d^{(1)}, M_d^{(\mathrm{upper})} \succeq 0$ for all $d \ge 1$, then the scaled sequence $\mu_k := u_0^k b_k(\chi)$ satisfies $(\mu_{i+j}) \succeq 0$, $(\mu_{i+j+1}) \succeq 0$, and $(\mu_{i+j} - \mu_{i+j+1}) \succeq 0$ for all $d \ge 1$. By the classical Stieltjes moment theorem, $(\mu_{i+j}) \succeq 0$ and $(\mu_{i+j+1}) \succeq 0$ yield a positive Borel measure $\nu$ on $[0, \infty)$ with $\mu_k = \int_0^\infty t^k d\nu(t)$. Taking diagonal entries of $(\mu_{i+j} - \mu_{i+j+1}) \succeq 0$ gives $\int_0^\infty (1 - t) t^{2k} d\nu(t) = \mu_{2k} - \mu_{2k+1} \ge 0$ for all $k \ge 0$; if $\nu((1,\infty)) > 0$, some $\varepsilon > 0$ satisfies $\nu([1+\varepsilon,\infty)) = c > 0$, forcing $\int_0^\infty (t - 1) t^{2k} d\nu(t) \ge c\varepsilon(1+\varepsilon)^{2k} - \mu_0 > 0$ for large $k$, a contradiction. Thus $\operatorname{supp}(\nu) \subset [0,1]$ (unique by Weierstrass density). Its Cauchy transform $\int_0^1 (1 - t z)^{-1} d\nu(t)$ is holomorphic on $\mathbb{C} \setminus [1, \infty)$ and agrees on $|z| < u_0^{-1}(u_0 - \tfrac{1}{4})$ with the globally meromorphic resolvent sum $\tfrac{1}{2}\sum_\rho r_\rho (1 - t_\rho z)^{-1}$ (absolutely convergent on compact sets avoiding poles since $\sum_\rho |r_\rho| < \infty$ and $t_\rho \to 0$). Because $t_{\rho_1} = t_{\rho_2} \iff z_{\rho_1}^2 = z_{\rho_2}^2 \iff \rho_2 \in \{\rho_1, 1 - \rho_1\}$, each distinct unordered pair $\{\rho, 1-\rho\}$ produces a non-canceling simple pole at $z = t_\rho^{-1}$ with residue $-m_{\mathrm{pair}} / u_0 \neq 0$. By uniqueness of meromorphic continuation, every pole $t_\rho^{-1} \in [1,\infty)$, forcing $t_\rho \in (0,1]$, $z_\rho^2 = u_0(t_\rho^{-1}-1) \in [0,\infty)$, and hence $\operatorname{Re}(\rho) = \tfrac{1}{2}$.
+
+For item (2), a real zero pair $\{\tfrac{1}{2}\pm\delta\}$ adds a strictly positive mass at $r_s = (u_0 - \delta^2)^{-1} > 0$, preserving strict positivity of $M_d^{(0)}$ and $M_d^{(1)}$ for all $d \ge 1$. Evaluating $M_d^{(\mathrm{upper})}$ on the monomial test vector $c = (0,\ldots,0,u_0^k)^T$ ($P(r) = (u_0 r)^k$, $k = d-1$) separates the negative Siegel term $-\frac{\delta^2}{u_0(u_0-\delta^2)^2}\bigl(\frac{u_0}{u_0-\delta^2}\bigr)^{2k}$ against the on-line sum $\le u_0^{-1} b_0(\chi)$. Since $\ln(u_0/(u_0 - \delta^2)) > \delta^2/u_0$, strict negativity $c^T M_d^{(\mathrm{upper})} c < 0$ is guaranteed explicitly whenever $d = k + 1 > 1 + \frac{u_0}{2\delta^2}\ln(u_0^2 b_0(\chi)/\delta^2)$.
+\end{proof}
+
+\begin{corollary}[Explicit Logarithmic Landau--Siegel Detection Under a Low-Lying Zero-Free Gap]\label{cor:siegel_gap}
+In Theorem~\ref{thm:hausdorff}(2), suppose additionally that all critical-line zeros of $\Xi_\chi$ satisfy $|\gamma| \ge \gamma_1 > 0$, so every on-line scaled atom lies in $(0, t_{\max}]$ with $t_{\max} := u_0/(u_0 + \gamma_1^2) < 1$ whereas $t_s = u_0/(u_0 - \delta^2) > 1$. Define the explicit spectral-gap base
+\[
+\Phi(t_{\max}) := \frac{\bigl(1 + \sqrt{1 - t_{\max}}\bigr)^2}{t_{\max}} > \frac{2 - t_{\max}}{t_{\max}} > 1.
+\]
+Evaluating $M_d^{(\mathrm{upper})}(\chi)$ on the degree-$(d-1)$ shifted Chebyshev test polynomial $P(r) = T_{d-1}^*(u_0 r / t_{\max})$ (which satisfies $|P(r_\rho)| \le 1$ on $(0, t_{\max}]$ and $P(r_s) > \tfrac{1}{2}\Phi(t_{\max})^{d-1}$ via $T_k(x) > \tfrac{1}{2}(x + \sqrt{x^2-1})^k$ for $x = 2t_s/t_{\max} - 1 > 2/t_{\max} - 1$) forces indefiniteness explicitly for every integer
+\[
+d > 1 + \frac{1}{2\ln \Phi(t_{\max})}\ln\!\left(\frac{4 u_0^2\, b_0(\chi)}{\delta^2}\right).
+\]
+For $\chi_{-4}$ ($u_0 = 9/4$, $b_0 \approx 0.07603$, $\gamma_1 \approx 6.021$, $t_{\max} \approx 0.05844$, $\Phi(t_{\max}) \approx 66.43$) at $\beta = 0.5001$ ($\delta = 10^{-4}$), this explicit bound yields $d > 3.25$, certifying detection by $d = 4$ with zero asymptotic slack.
+\end{corollary}
+
+\begin{remark}[Strict Separation Between Theorem~\ref{thm:hausdorff} and Finite Certificates]
+Certifying $M_{64}^{(0)}, M_{64}^{(1)}, M_{64}^{(\mathrm{upper})} \succ 0$ verifies the first $64$ conditions of Theorem~\ref{thm:hausdorff}; it does \emph{not} prove positivity for $d > 64$ and therefore does not constitute an independent proof of GRH.
+\end{remark}
+
+\section{Chebyshev Congruence, Minimax Pivot Amplification, and Interval-Width Stability Audit}
+Let $T_k^*(x) := T_k(2x - 1)$ be the shifted Chebyshev polynomial of the first kind on $[0,1]$, satisfying $T_i^*(x)T_j^*(x) = \tfrac{1}{2}(T_{i+j}^*(x) + T_{|i-j|}^*(x))$. For any scale $R > 0$ and weight $w \in \{1, r, u_0^{-1}-r\}$, define $\tilde{b}_k^{(w)}(R) := \mathcal{L}_w(T_k^*(r/R))$ and the normalized Chebyshev Hankel+Toeplitz matrix
+\[
+\bigl(G_d^{(w,\mathrm{Cheb})}(R)\bigr)_{i,j} := \frac{\tilde{b}_{i+j}^{(w)}(R) + \tilde{b}_{|i-j|}^{(w)}(R)}{2 b_0^{(w)}} \qquad (0 \le i,j < d).
+\]
+
+\begin{theorem}[Exact Congruence and Minimax Pivot Amplification]\label{thm:cheb}
+Let $M_d^{(w,\mathrm{scaled})}(R) := \bigl(R^{-(i+j)} b_{i+j}^{(w)} / b_0^{(w)}\bigr)_{0\le i,j<d}$. Then:
+\begin{enumerate}
+\item $G_d^{(w,\mathrm{Cheb})}(R) = C_d\, M_d^{(w,\mathrm{scaled})}(R)\, C_d^T$ where $C_d \in \mathrm{GL}_d(\mathbb{Z})$ is lower triangular, so $G_d^{(w,\mathrm{Cheb})}(R) \succ 0 \iff M_d^{(w)} \succ 0$.
+\item Whenever the underlying positive measure is supported on $[0,R]$, $|T_i^*(r/R)| \le 1$ implies $(G_d^{(w,\mathrm{Cheb})}(R))_{i,i} \le 1$ and $\|G_d^{(w,\mathrm{Cheb})}(R)\|_2 \le \operatorname{tr}(G_d^{(w,\mathrm{Cheb})}(R)) \le d$.
+\item Because $T_k^*$ has leading coefficient $C_{k,k} = 2^{2k-1}$ ($k \ge 1$)---the unique maximum among degree-$k$ polynomials with $\|p\|_{L^\infty([0,1])} \le 1$---the $k$-th $LDL^T$ Cholesky pivot ($k \ge 1$) satisfies
+\[
+p_k\bigl(G_d^{(w,\mathrm{Cheb})}(R)\bigr) = 4^{2k-1}\, p_k\bigl(M_d^{(w,\mathrm{scaled})}(R)\bigr).
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Items (1)--(2) follow from Sylvester's law of inertia and $|T_i^*|^2 \le 1$. Lower triangularity of $C_d$ yields $\det(G_{k+1}) = (\prod_{j=0}^k C_{j,j}^2)\det(M_{k+1}^{\mathrm{scaled}})$, hence $p_k(G) = C_{k,k}^2 p_k(M^{\mathrm{scaled}}) = 4^{2k-1} p_k(M^{\mathrm{scaled}})$.
+\end{proof}
+
+\begin{remark}[Crucial Stability Distinction: Basis Conversion vs.\ Direct Chebyshev Evaluation]
+Theorem~\ref{thm:cheb}(3) is an exact algebraic pivot-amplification identity ($10^{75.2575}\times$ at $d = 64$) under unit $L^\infty$-normalized diagonal entries. It does \emph{not} automatically reduce end-to-end bit-precision requirements when $\tilde{b}_k$ is computed via monomial conversion $\tilde{b}_k = \sum_{m=0}^k C_{k,m} (R^{-m} b_m)$, because the alternating integer coefficients $C_{k,m}$ of magnitude $O(4^k)$ introduce matching ball-width inflation during conversion. As verified empirically in Table~\ref{tab:stability}, end-to-end interval certification starting from monomial moments $b_m$ achieves identical maximum certifiable dimension $d_{\max}$ in both bases across $600\text{--}2000$ bits, with relative ball radius $1.4\times\text{--}4.4\times$ wider for monomial-converted Chebyshev than for direct monomial $LDL^T$. Realizing end-to-end bit-precision savings from Theorem~\ref{thm:cheb} requires computing $\tilde{b}_k$ directly (e.g., via contour integration around a Bernstein ellipse) without passing through $b_m$.
+\end{remark}
+
+\section{Certified $d = 64$ Interval Computations and Reproducibility}
+All computations replay from source via \texttt{python verify\_all.py}, exporting SHA-256 hashes of all scripts and input certificates plus exact Python/FLINT environment versions into \texttt{flint\_arb\_certificate\_v22\_d64.json}:
+\begin{itemize}
+\item \textbf{Pipeline 1 (\texttt{verification/decimal\_certify\_v22.py}):} Pure Python 3 standard library only (zero external packages), 720-digit directed Decimal rounding, exact \texttt{fractions.Fraction} Bernoulli recurrence, Euler--Maclaurin $N=512$, $M=300$ (analytic remainder $\le 10^{-680}$). Certifies $\zeta(s)$ at $d = 64$ across all three Hausdorff matrices in both Chebyshev and monomial bases in $130.0$\,s.
+\item \textbf{Pipeline 2 (\texttt{verification/arb/arb\_certify\_v22.py}):} Native FLINT/Arb 0.9.0 \cite{Johansson2017} at $3600$-bit precision ($\approx 1083$ decimal digits). All $129$ moments $b_0 \dots b_{128}$ of $\zeta(s)$ overlap with Pipeline 1 with maximum relative discrepancy $\le 1.64765 \times 10^{-450}$.
+\end{itemize}
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\caption{Fixed-precision FLINT/Arb interval-width stability audit comparing direct Monomial $LDL^T$ (scale $200$) vs.\ monomial-converted Shifted Chebyshev $LDL^T$ ($R = 1/200$) for $\zeta(s)$ ($d \le 64$).}
+\label{tab:stability}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Precision (bits) & $d_{\max}$ (Monomial) & $d_{\max}$ (Cheb from $b_m$) & Rel.\ ball rad.\ (Mono) & Rel.\ ball rad.\ (Cheb) & Ratio (Cheb/Mono) \\
+\midrule
+600  & 26 & 26 & $2.50\times 10^{-3}$   & $3.60\times 10^{-3}$   & $1.44\times$ \\
+1000 & 41 & 41 & $8.03\times 10^{-2}$   & $1.74\times 10^{-1}$   & $2.17\times$ \\
+1500 & 58 & 58 & $8.05\times 10^{-8}$   & $2.89\times 10^{-7}$   & $3.59\times$ \\
+2000 & 64 & 64 & $1.22\times 10^{-105}$ & $5.37\times 10^{-105}$ & $4.40\times$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Certified $d = 64$ universal Hausdorff triple ($R = 4/9$, 3600-bit FLINT/Arb, Hurwitz vs.\ \texttt{dirichlet\_char.l(2)} error $\le 4.97 \times 10^{-1083}$) and unconditional trace-norm upper bounds $\|H_0(\chi)\|_1 \le \sqrt{2}b_0(\chi)$ across $10$ completed $L$-functions.}
+\label{tab:dirichlet}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+$L$-function & Type ($\mathfrak{a}$) & $b_0(\chi)$ & $\|H_0\|_1 \le$ & $p_{64}(G^{(0)}) \ge$ & $p_{64}(G^{(1)}) \ge$ & $p_{64}(G^{(\mathrm{upper})}) \ge$ \\
+\midrule
+$\zeta(s)$ & $q=1$ even ($0$) & $0.0230221$ & $0.0325581$ & $2.979\times 10^{-407}$ & $3.945\times 10^{-409}$ & $2.990\times 10^{-407}$ \\
+$\chi_{-3}$ & $q=3$ real ($1$) & $0.0559450$ & $0.0791182$ & $1.863\times 10^{-367}$ & $1.093\times 10^{-369}$ & $1.888\times 10^{-367}$ \\
+$\chi_{-4}$ & $q=4$ real ($1$) & $0.0760308$ & $0.1075238$ & $7.457\times 10^{-358}$ & $2.743\times 10^{-360}$ & $7.645\times 10^{-358}$ \\
+$\chi_{5}$ & $q=5$ real ($0$) & $0.0769057$ & $0.1087611$ & $2.825\times 10^{-352}$ & $1.514\times 10^{-354}$ & $2.881\times 10^{-352}$ \\
+$\chi_{5,2}\bar{\chi}_{5,2}$ & $q=5$ cplx ($1$) & $0.1949080$ & $0.2756415$ & $8.104\times 10^{-298}$ & $5.507\times 10^{-300}$ & $8.472\times 10^{-298}$ \\
+$\chi_{-7}$ & $q=7$ real ($1$) & $0.1220019$ & $0.1725367$ & $1.096\times 10^{-340}$ & $2.975\times 10^{-343}$ & $1.150\times 10^{-340}$ \\
+$\chi_{7,2}\bar{\chi}_{7,2}$ & $q=7$ cplx ($0$) & $0.2100073$ & $0.2969952$ & $6.867\times 10^{-289}$ & $6.254\times 10^{-291}$ & $7.131\times 10^{-289}$ \\
+$\chi_{-8}$ & $q=8$ real ($1$) & $0.1467477$ & $0.2075325$ & $9.649\times 10^{-337}$ & $1.558\times 10^{-339}$ & $1.044\times 10^{-336}$ \\
+$\chi_{8}$ & $q=8$ real ($0$) & $0.1136577$ & $0.1607362$ & $1.787\times 10^{-338}$ & $6.103\times 10^{-341}$ & $1.857\times 10^{-338}$ \\
+$\chi_{12}$ & $q=12$ real ($0$) & $0.1553780$ & $0.2197376$ & $1.730\times 10^{-327}$ & $4.258\times 10^{-330}$ & $1.846\times 10^{-327}$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Synthetic Stress Tests of the Criterion (Not Evidence About Actual Zeros).}
+To test the sensitivity of the criterion itself, we inject synthetic off-line perturbations into the certified moments:
+\begin{itemize}
+\item \emph{Synthetic Landau--Siegel zeros on $\chi_{-4}$ and $\chi_5$:} Across $\beta \in \{0.99, 0.95, 0.90, 0.75, 0.60, 0.55, 0.51, 0.501, 0.5001\}$, both $G_{64}^{(0)}$ and $G_{64}^{(1)}$ remain strictly positive definite through $d = 64$, while $G_d^{(\mathrm{upper})}$ detects $\beta \ge 0.55$ at $d = 2$, $\beta \in \{0.501, 0.51\}$ at $d = 3$, and $\beta = 0.5001$ at $d = 4$.
+\item \emph{Synthetic complex off-line quartets on $\zeta(s)$:} Doubling $d: 32 \to 64$ extends the detection horizon from $\gamma \approx 35$ to $\gamma = 100$ ($\gamma = 80$ detected at $d = 47, 53, 58$ for $\delta = 0.25, 10^{-3}, 10^{-6}$; $\gamma = 100, \delta = 0.25$ detected at $d = 62$; $\gamma = 1000$ remains $> 64$).
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{Li1997} X.-J.~Li, \emph{The positivity of a sequence of numbers and the Riemann hypothesis}, J.\ Number Theory \textbf{65} (1997), 325--333.
+\bibitem{BombieriLagarias1999} E.~Bombieri and J.~C.~Lagarias, \emph{Complements to Li's criterion for the Riemann hypothesis}, J.\ Number Theory \textbf{77} (1999), 274--287.
+\bibitem{Johansson2017} F.~Johansson, \emph{Arb: efficient arbitrary-precision midpoint-radius interval arithmetic}, IEEE Trans.\ Comput.\ \textbf{66} (2017), 1281--1292.
+\bibitem{Suzuki2026} M.~Suzuki, \emph{The Local Weil Explicit Formula and Related Structures}, arXiv:2611.33001 (Nov.\ 2026).
+\bibitem{LeanRH2026} L.~Alp\"oge (with Claude) and A.~V.~Sutherland, \emph{Formal Lean 4 verification records for RH and Dirichlet GRH}, MIT verification archive (\texttt{math.mit.edu/\string~drew/grh/}, \texttt{shortgrh/}) and Lean Community Blog announcement (Nov.\ 20--27, 2026).
+\bibitem{Rubinstein2026} M.~Rubinstein, \emph{Account of the Lean-verified RH/GRH proof and checks}, University of Waterloo (Nov.\ 2026).
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,4 @@
+# Entangled Zeros V22 — Minimal Reproducible Verification Dependencies
+# verification/decimal_certify_v22.py uses the Python 3 standard library only (zero external packages).
+# verification/arb/arb_certify_v22.py requires native FLINT/Arb ball arithmetic:
+python-flint>=0.9.0

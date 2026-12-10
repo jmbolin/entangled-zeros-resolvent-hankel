@@ -1,0 +1,153 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Non-Circular Exterior Holomorphy, Complete-Circle Envelope Certification,\\
+and One-Sided Poisson Aliasing for Direct Bernstein-Ellipse Evaluation\\
+of Shifted Chebyshev Resolvent Moments (Entangled Zeros V23 Technical Note)}
+\author{Jason Matthew Bolin\\
+ORCID: 0009-0003-6792-0370\\
+JBOSI LLC, Independent Research Division, Stuart and Juno Beach, Florida}
+\date{9 December 2026 (Frozen Certified-Computation Prototype Specification)}
+
+\begin{document}
+\maketitle
+
+\begin{center}\small\textbf{Status: Certified-computation prototype and self-contained proof specification, pending independent third-party replay and specialist audit. Certifies the Riemann $\zeta(s)$ Hausdorff triple $(H_0, H_1, H_{\mathrm{upper}})$ at $d = 128$ ($R = 1/180$, 3600-bit FLINT/Arb); does not prove all-dimensions positivity or extend to Dirichlet $L$-functions.}\end{center}
+
+\section{Exact Definitions, Pole Map, and Conformal Reduction}
+Let
+\[
+\xi(s) := \frac{1}{2}\, s(s - 1)\,\pi^{-s/2}\,\Gamma\!\left(\frac{s}{2}\right)\zeta(s).
+\]
+By classical analytic continuation of $\zeta(s)$ and $\Gamma(s/2)$:
+\begin{itemize}
+\item The simple pole of $\zeta(s)$ at $s = 1$ is canceled by $(s - 1)$, and the simple pole of $\Gamma(s/2)$ at $s = 0$ is canceled by $s$.
+\item Every simple pole of $\Gamma(s/2)$ at $s = -2k$ ($k \ge 1$) is canceled by the corresponding trivial zero of $\zeta(s)$ at $s = -2k$.
+\item $\Gamma(s/2)$ is zero-free on $\mathbb{C}$, and $\zeta(s)$ has no zeros in $\operatorname{Re}(s) \ge 1$ (and hence by $\xi(1 - s) = \xi(s)$ none in $\operatorname{Re}(s) \le 0$).
+\end{itemize}
+Consequently, $\xi(s)$ is an entire function of order $1$ whose zeros all lie strictly inside the open critical strip $0 < \operatorname{Re}(s) < 1$ and occur in reflection-symmetric pairs $\{\rho, 1 - \rho\}$ and conjugate pairs $\{\rho, \bar{\rho}\}$. Because $\xi(\tfrac{1}{2} + w)$ is even in $w = s - \tfrac{1}{2}$, the function
+\[
+F(u) := \xi\!\left(\tfrac{1}{2} + \sqrt{u}\right)
+\]
+is entire of order $\tfrac{1}{2}$ in $u \in \mathbb{C}$, real on $\mathbb{R}$, with genus-$0$ Hadamard product
+\[
+F(u) = F(0)\prod_{\{\rho, 1 - \rho\}} \left(1 + \frac{u}{z_\rho^2}\right) \qquad \text{(when } \xi(\tfrac{1}{2}) \neq 0\text{)},
+\]
+where $\rho = \tfrac{1}{2} + \delta + i\gamma$ ($|\delta| < \tfrac{1}{2}$), $z_\rho := \gamma - i\delta$, and $-z_\rho^2 = (\rho - \tfrac{1}{2})^2$. Its logarithmic derivative
+\[
+G(u) := \frac{F'(u)}{F(u)} = \frac{1}{2}\sum_{\rho}\frac{1}{u + z_\rho^2}
+\]
+is meromorphic on $\mathbb{C}$, holomorphic everywhere except for simple poles at $u = -z_\rho^2$ (one per unordered pair $\{\rho, 1 - \rho\}$, with positive integer residue $m_{\mathrm{pair}}/2$). In particular, if $\xi(\tfrac{1}{2}) \neq 0$, then $G(u)$ is holomorphic at $u = 0$ despite the square root in $\sqrt{u}$, because $F$ is entire in $u$ and $F(0) \neq 0$.
+
+Fix $u_0 := \tfrac{9}{4}$ ($s_0 = 2$) and scale $R := \tfrac{1}{180}$ (center $c := R/2 = \tfrac{1}{360}$). Define the Joukowsky map from the exterior of the unit circle to the cut $z$-plane $\mathbb{C} \setminus [0, R]$ by
+\begin{equation}\label{eq:joukowsky}
+z(w) := \frac{R}{2}\!\left(1 + \frac{w + w^{-1}}{2}\right) = \frac{R}{4}\frac{(w + 1)^2}{w}.
+\end{equation}
+For any $\rho_0 > 1$, the circle $|w| = \rho_0$ maps bijectively onto the Bernstein ellipse $E_{\rho_0}$ around $[0, R]$ with center $c = R/2$ and semi-axes
+\[
+a(\rho_0) := \frac{R}{4}\bigl(\rho_0 + \rho_0^{-1}\bigr), \qquad b(\rho_0) := \frac{R}{4}\bigl(\rho_0 - \rho_0^{-1}\bigr),
+\]
+and $|w| > \rho_0$ maps conformally onto the exterior $\mathbb{C} \setminus \overline{\operatorname{int}(E_{\rho_0})}$. Define the contour integrand
+\begin{equation}\label{eq:f_def}
+f(w) := \frac{w}{z(w)}\, G\!\left(u_0 - \frac{1}{z(w)}\right)\frac{dz}{dw}.
+\end{equation}
+
+\begin{lemma}[Exact Conformal Simplification and Singularity Classification]\label{lem:f_sing}
+For every $w \in \mathbb{C} \setminus \{0, -1\}$,
+\[
+\frac{w}{z(w)}\frac{dz}{dw} = \frac{w \cdot \frac{R}{4}(1 - w^{-2})}{\frac{R}{4}(w + 2 + w^{-1})} = \frac{w^2 - 1}{(w + 1)^2} = \frac{w - 1}{w + 1},
+\]
+so $f(w) = \frac{w - 1}{w + 1}\, G\!\left(u_0 - \frac{1}{z(w)}\right)$. On the closed exterior $\{|w| \ge \rho_0\} \cup \{\infty\}$ for any $\rho_0 > 1$:
+\begin{enumerate}
+\item The prefactor $(w - 1)/(w + 1)$ is holomorphic everywhere on $|w| \ge \rho_0$ and approaches $1$ at $w = \infty$.
+\item $z(w) = 0$ occurs only at $w = -1$, which lies strictly inside $|w| = 1 < \rho_0$.
+\item At $w = \infty$, $z(w) \to \infty$, so $u_0 - 1/z(w) \to u_0 = \tfrac{9}{4}$ (corresponding to $s_0 = 2$, where $\xi(2) \neq 0$), hence $f$ is holomorphic at $\infty$ with $f(\infty) = G(u_0) = b_0$.
+\item Every finite singularity of $f(w)$ in $|w| \ge \rho_0$ corresponds to a pole $u = -z_\rho^2$ of $G$, i.e., to a zero $\rho$ of $\xi(s)$ whose transformed node
+\[
+r_\rho := \frac{1}{u_0 + z_\rho^2} = \frac{1}{u_0 - (\rho - \tfrac{1}{2})^2} = \frac{1}{\tfrac{9}{4} + \gamma^2 - \delta^2 - 2i\gamma\delta}
+\]
+lies on or outside $E_{\rho_0}$ (equivalently $|w| \ge \rho_0$).
+\end{enumerate}
+\end{lemma}
+
+\section{Non-Circular Unconditional Pole-Free Exterior Proof ($\rho_0 = 1.4$, $R = 1/180$)}
+
+\begin{theorem}[Unconditional Exterior Holomorphy on $|w| \ge 1.4$ Without Assuming RH]\label{thm:pole_free}
+Fix $R = 1/180$ and $\rho_0 = 1.4$. Then $f(w)$ is holomorphic on the entire closed exterior $\{|w| \ge 1.4\} \cup \{\infty\}$.
+\end{theorem}
+
+\begin{proof}
+We exclude every possible zero $\rho = \tfrac{1}{2} + \delta + i\gamma$ ($|\delta| < \tfrac{1}{2}$) of $\xi(s)$ from $\{|w| \ge 1.4\}$ in two complementary height regimes:
+
+\emph{Part A (Unconditional algebraic critical-strip exclusion for $|\gamma| \ge 14$).}
+Let $A := \tfrac{9}{4} + \gamma^2 - \delta^2$ and $B := 2\gamma\delta$, so $r_\rho = x + iy$ with $x = A/(A^2 + B^2)$ and $y = B/(A^2 + B^2)$. Since $|\delta| < \tfrac{1}{2}$ and $|\gamma| \ge 14$:
+\begin{itemize}
+\item $A > 2 + \gamma^2 \ge 198$ and $|B| < |\gamma|$, hence $0 < x < A^{-1} < \tfrac{1}{198}$.
+\item $|y|/x = |B|/A < |\gamma|/(2 + \gamma^2) \le \tfrac{14}{198}$, because $t \mapsto t/(2 + t^2)$ is strictly decreasing for $t \ge \sqrt{2}$.
+\end{itemize}
+Thus $(x, y)$ lies strictly inside the triangle $\Delta := \{(x, y) : 0 \le x \le \tfrac{1}{198},\; |y| \le \tfrac{14}{198} x\}$. On $[0, \tfrac{1}{198}]$, the function
+\[
+\psi(x) := \left(\frac{x - c}{a(1.4)}\right)^2 + \left(\frac{\frac{14}{198} x}{b(1.4)}\right)^2
+\]
+is strictly convex, so $\max_{x \in [0, 1/198]} \psi(x) = \max\{\psi(0), \psi(\tfrac{1}{198})\}$. Direct rational arithmetic (verified by outward Arb arithmetic in \texttt{v23\_bernstein\_chebyshev\_prototype.py}) gives
+\[
+\psi(0) = \left(\frac{2}{1.4 + 1/1.4}\right)^2 = \frac{4900}{5476} \approx 0.8948137 < 1, \qquad
+\psi\!\left(\tfrac{1}{198}\right) \approx 0.7396038 < 1.
+\]
+Hence $((x - c)/a)^2 + (y/b)^2 \le \psi(x) < 1$, proving unconditionally that every critical-strip zero with $|\gamma| \ge 14$ (on-line or off-line) lies strictly inside $E_{1.4}$ ($|w| < 1.4$).
+
+\emph{Part B (Certified interval Argument Principle for the entire completed function $\xi(s)$ on $|\gamma| \le 14.05$).}
+Consider the closed rectangle $\mathcal{R} := [-\tfrac{1}{2}, \tfrac{3}{2}] \times [-T_0, T_0]$ with $T_0 = 14.05 > 14$, which strictly encloses $[0, 1] \times [-14, 14]$ (including $s = \tfrac{1}{2}$ and $s = 1$). Crucially, the Argument Principle is applied to the \emph{entire completed function} $\xi(s) = \tfrac{1}{2} s(s - 1)\pi^{-s/2}\Gamma(s/2)\zeta(s)$, \emph{not} to raw $\zeta(s)$:
+\begin{itemize}
+\item Because $(s - 1)$ cancels the simple pole of $\zeta(s)$ at $s = 1$, $s$ cancels the pole of $\Gamma(s/2)$ at $s = 0$, and the trivial zeros of $\zeta$ at $-2k$ ($k \ge 1$) cancel the remaining poles of $\Gamma(s/2)$, $\xi(s)$ is \emph{entire} ($P_\xi(\mathcal{R}) = 0$ poles inside $\mathcal{R}$).
+\item Consequently, the Argument Principle integral of $\xi'(s)/\xi(s)$ counts \emph{only} zeros of $\xi(s)$ inside $\mathcal{R}$ with zero pole offset: $N_\xi(\mathcal{R}) = Z_\xi(\mathcal{R}) - 0 = Z_\zeta(\mathcal{R}) = \bigl(Z_\zeta(\mathcal{R}) - P_\zeta(\mathcal{R})\bigr) + 1$.
+\end{itemize}
+Because $\xi(1 - s) = \xi(s)$ and $\xi(\bar{s}) = \overline{\xi(s)}$, we have $(\xi'/\xi)(1 - s) = -(\xi'/\xi)(s)$ and $(\xi'/\xi)(\bar{s}) = \overline{(\xi'/\xi)(s)}$. By reflection and conjugation symmetry, provided $\xi(s) \neq 0$ on the quarter-boundary $[1.5, 1.5 + iT_0] \cup [0.5 + iT_0, 1.5 + iT_0]$, $\xi(s)$ is nonzero on \emph{all four sides} of $\partial\mathcal{R}$ and
+\[
+N_\xi(T_0) = \frac{1}{2\pi i}\oint_{\partial\mathcal{R}} \frac{\xi'(s)}{\xi(s)}\, ds
+= \frac{2}{\pi}\,\operatorname{Im}\!\left(\int_{\frac{3}{2}}^{\frac{3}{2} + i T_0} \frac{\xi'(s)}{\xi(s)}\,ds + \int_{\frac{3}{2} + i T_0}^{\frac{1}{2} + i T_0} \frac{\xi'(s)}{\xi(s)}\,ds\right).
+\]
+In \texttt{verify\_unconditional\_pole\_exclusion}, two interval checks certify $\partial\mathcal{R}$ and $N_\xi(T_0)$ directly:
+\begin{enumerate}
+\item Adaptive Arb outward interval hulls $\tau = \texttt{lo.union(hi)}$ covering both quarter-boundary segments ($668$ certified arcs) directly certify $\inf |\xi(s)| \ge 5.1014 \times 10^{-4}$ (and $\inf |\zeta(s)| \ge 0.51536$) on $[1.5, 1.5 + 14.05i]$ and $\inf |\xi(s)| \ge 2.2578 \times 10^{-5}$ (and $\inf |\zeta(s)| \ge 0.03404$) on $[0.5 + 14.05i, 1.5 + 14.05i]$, proving $\xi(s) \neq 0$ on all four sides of $\partial\mathcal{R}$ by symmetry.
+\item Rigorous complex ball integration (\texttt{flint.acb.integral}, Johansson 2018) of the pure rational logarithmic derivative $\xi'(s)/\xi(s) = s^{-1} + (s-1)^{-1} - \tfrac{1}{2}\ln\pi + \tfrac{1}{2}\psi(s/2) + \zeta'(s)/\zeta(s)$ (no complex logarithm branch cut) encloses $N_\xi(14.05) \in [-2.40\times 10^{-10}, +2.40\times 10^{-10}]$ in $0.56$\,s. Since $N_\xi(T_0) \in \mathbb{Z}_{\ge 0}$, this uniquely certifies $N_\xi(14.05) = 0$.
+\end{enumerate}
+In particular, $\xi(\tfrac{1}{2}) \neq 0$ (so $G$ is holomorphic at $u = 0$) and $\xi$ has no zeros with $|\gamma| \le 14.05$. Combining Parts A and B with Lemma~\ref{lem:f_sing} proves Theorem~\ref{thm:pole_free}.
+\end{proof}
+
+\section{Complete-Circle Envelope, Exact Laurent Extraction, and Error Propagation}
+
+\begin{proposition}[Complete-Circle Envelope, One-Sided Poisson Aliasing, and Chebyshev Recurrence]\label{prop:aliasing}
+Under Theorem~\ref{thm:pole_free}:
+\begin{enumerate}
+\item \textbf{Complete-circle envelope:} Covering $[0, \pi]$ by contiguous shared-endpoint Arb outward interval hulls $\theta \in \texttt{lo.union(hi)}$ (with adaptive bisection terminating once $|f|$ is finite with ball radius $\le 1$) certifies an upper bound $M(\rho_0) \ge \max_{\theta \in [0,\pi]} |f(\rho_0 e^{i\theta})|$. Because $f(\bar{w}) = \overline{f(w)}$, the same bound holds on the entire closed circle $|w| = \rho_0$.
+\item \textbf{Exact Laurent normalization:} On $|w| \ge \rho_0$, $f(w) = \sum_{m=0}^\infty a_m w^{-m}$ with zero positive powers of $w$. Since $T_k^*(\tfrac{z(w)}{R}) = T_k(\tfrac{w + w^{-1}}{2}) = \tfrac{1}{2}(w^k + w^{-k})$ and $(1/z)G(u_0 - 1/z)(dz/dw) = f(w)/w = \sum_{m\ge 0} a_m w^{-m-1}$, Cauchy's theorem on $|w| = \rho > \rho_0$ gives
+\[
+\tilde{b}_0(R) = a_0 = b_0, \qquad \tilde{b}_k(R) = \frac{1}{2\pi i}\oint_{|w|=\rho} \frac{w^k + w^{-k}}{2}\frac{f(w)}{w}\,dw = \frac{1}{2}\, a_k \qquad (k \ge 1),
+\]
+because the $w^{-k}$ integrand has order $O(w^{-k-1})$ ($k \ge 1$) and vanishes identically.
+\item \textbf{Exact one-sided Poisson aliasing remainder:} Evaluating the $N$-point periodic trapezoidal rule at $w_j = \rho e^{2\pi i j/N}$ (folded onto $j = 0, \ldots, N/2$ by conjugate symmetry $\operatorname{Re}(w_{N-j}^k f(w_{N-j})) = \operatorname{Re}(w_j^k f(w_j))$) yields
+\[
+\hat{a}_k^{(N)} := \frac{1}{N}\sum_{j=0}^{N-1} w_j^k f(w_j) = a_k + \sum_{q=1}^\infty a_{k+qN} \rho^{-qN},
+\]
+with Cauchy coefficient bound $|a_m| \le M(\rho_0)\rho_0^m$, hence exact outward radius
+\[
+\bigl|\hat{b}_k^{(N)} - \tilde{b}_k(R)\bigr| \le \gamma_k\, M(\rho_0)\,\rho_0^k\,\frac{(\rho_0/\rho)^N}{1 - (\rho_0/\rho)^N}, \qquad \gamma_0 = 1,\; \gamma_k = \tfrac{1}{2}\; (k \ge 1).
+\]
+\item \textbf{Error propagation to full Hausdorff triple and $LDL^T$:} Each moment ball $\hat{b}_k^{(N)}$ is widened outward by this aliasing bound before constructing $G_d^{(0)}$, the shifted moments $\tilde{b}_k^{(1)}(R) = \frac{R}{4}(\tilde{b}_{k+1} + 2\tilde{b}_k + \tilde{b}_{|k-1|})$ (from exact identity $x T_k^*(x) = \frac{1}{4}(T_{k+1}^*(x) + 2T_k^*(x) + T_{|k-1|}^*(x))$ with all positive weights), the upper-boundary moments $\tilde{b}_k^{(\mathrm{upper})}(R) = \frac{4}{9}\tilde{b}_k - \tilde{b}_k^{(1)}$, and the interval $LDL^T$ Cholesky factorizations. Strict positivity of the lower endpoint of every pivot certifies $(G_d^{(0)}, G_d^{(1)}, G_d^{(\mathrm{upper})}) \succ 0$.
+\end{enumerate}
+\end{proposition}
+
+\section{Validation Summary and Independent Replay Requirements}
+The executable script \texttt{v23\_bernstein\_chebyshev\_prototype.py} verifies Theorem~\ref{thm:pole_free} and Proposition~\ref{prop:aliasing} (complete-circle envelope $M(1.4) \le 1.9378295$ over $3{,}758$ exact-hull arcs, max bisection depth $6$), cross-audits \emph{all} $257/257$ required moments $\tilde{b}_0, \ldots, \tilde{b}_{256}$ against an independent $4400$-bit FLINT/Arb power-series calculation at $s_0 = 2$ (100\% interval overlap, maximum absolute discrepancy $\le 7.77714 \times 10^{-661}$ in $1.225$\,s), runs same-scale ($R = 1/180$) head-to-head audits at $600, 1000, 1500$ bits, and certifies the full Riemann $\zeta(s)$ Hausdorff triple $(H_0, H_1, H_{\mathrm{upper}})$ at $d = 128$ ($3600$ bits, $\rho = 2.5$, $N = 4096$). Independent clean-environment third-party replay and specialist audit of the proof and code remain required before elevating this prototype beyond certified-computation status.
+\end{document}

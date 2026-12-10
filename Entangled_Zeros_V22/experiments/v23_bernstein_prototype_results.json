@@ -1,0 +1,102 @@
+{
+  "suite": "Entangled Zeros V23 \u2014 Non-Circular Direct Bernstein-Ellipse Full Hausdorff Triple Certifier (Riemann Zeta d=128)",
+  "scope_statement": "Certified-computation prototype (pending independent third-party replay) certifying the Riemann zeta(s) Hausdorff triple (H_0, H_1, H_upper) at d = 128 in the Shifted Chebyshev basis (R = 1/180) at 3600 bits, with full 257-moment cross-audit against 4400-bit power-series Chebyshev moments. Does not extend to Dirichlet L-functions (certified at d = 64 in arb_certify_v22.py) and does not prove all-dimensions positivity.",
+  "author": "Jason Matthew Bolin (ORCID: 0009-0003-6792-0370)",
+  "timestamp": "2026-12-09T23:44:54-0500",
+  "environment": {
+    "python_version": "3.12.10",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "flint_version": "0.9.0"
+  },
+  "provenance_sha256": {
+    "v23_bernstein_chebyshev_prototype.py": "f8f83be07c971d41ede955e8564f89f253493b78529e348c5f617b5e1fd9f808"
+  },
+  "unconditional_pole_exclusion_certificate": {
+    "counting_function": "Entire completed Riemann xi(s) = (1/2) s (s - 1) pi^(-s/2) Gamma(s/2) zeta(s)",
+    "pole_handling": "xi(s) is entire (P = 0 poles in R): (s - 1) cancels the simple pole of zeta(s) at s = 1, s cancels the pole of Gamma(s/2) at s = 0, and trivial zeros of zeta at -2k cancel the remaining poles of Gamma(s/2). Thus N_xi(R) = Z_xi(R) = Z_zeta(R) = (Z_zeta(R) - P_zeta(R)) + 1.",
+    "part_a_triangle_lhs_at_0_upper": 0.8948137326515705,
+    "part_a_triangle_lhs_at_1_over_198_upper": 0.7396038454519926,
+    "part_a_all_gamma_ge_14_strictly_inside_E_rho0": true,
+    "part_b_T0_certified": 14.05,
+    "part_b_boundary_min_abs_xi_vert_lower": "[0.00051014798 +/- 1.92e-12]",
+    "part_b_boundary_min_abs_xi_horiz_lower": "[2.2578076e-5 +/- 4.28e-13]",
+    "part_b_boundary_min_abs_zeta_vert_lower": "[0.51536425 +/- 4.83e-9]",
+    "part_b_boundary_min_abs_zeta_horiz_lower": "[0.034041821 +/- 2.00e-10]",
+    "part_b_boundary_arcs_certified": 668,
+    "part_b_boundary_strictly_nonzero_all_four_sides_by_symmetry": true,
+    "part_b_argument_principle_N_xi_T0_ball": "[+/- 2.40e-10]",
+    "part_b_unique_integer_zero_count_N_xi": 0,
+    "part_b_no_zeros_up_to_T0_certified": true,
+    "unconditional_holomorphy_on_exterior_certified": true,
+    "elapsed_seconds": 0.567
+  },
+  "inner_ellipse_envelope_M_rho0_1p4_R180_upper": "[1.9378294 +/- 7.98e-9]",
+  "inner_ellipse_adaptive_arcs": 3758,
+  "inner_ellipse_max_bisection_depth": 6,
+  "same_scale_head_to_head_R180": {
+    "600": {
+      "scale_R_inv": 180,
+      "d_max_monomial": 26,
+      "d_max_converted_chebyshev": 26,
+      "d_max_direct_bernstein": 35,
+      "dimension_gain_over_monomial": 9,
+      "quadrature_nodes_N": 1280,
+      "direct_last_pivot_rel_radius": 0.0004871,
+      "monomial_seconds": 0.018,
+      "direct_bernstein_seconds": 0.501
+    },
+    "1000": {
+      "scale_R_inv": 180,
+      "d_max_monomial": 41,
+      "d_max_converted_chebyshev": 41,
+      "d_max_direct_bernstein": 51,
+      "dimension_gain_over_monomial": 10,
+      "quadrature_nodes_N": 2048,
+      "direct_last_pivot_rel_radius": 0.004143,
+      "monomial_seconds": 0.05,
+      "direct_bernstein_seconds": 1.882
+    },
+    "1500": {
+      "scale_R_inv": 180,
+      "d_max_monomial": 58,
+      "d_max_converted_chebyshev": 58,
+      "d_max_direct_bernstein": 64,
+      "dimension_gain_over_monomial": 6,
+      "quadrature_nodes_N": 3072,
+      "direct_last_pivot_rel_radius": 2.77e-46,
+      "monomial_seconds": 0.096,
+      "direct_bernstein_seconds": 6.299
+    }
+  },
+  "cross_audit_all_257_moments_vs_4400bit_power_series": {
+    "moments_audited": 257,
+    "reference_precision_bits": 4400,
+    "all_257_overlap": true,
+    "max_abs_discrepancy_upper": "[7.77714e-661 +/- 4.33e-667]",
+    "reference_elapsed_seconds": 2.239
+  },
+  "zeta_d128_hausdorff_triple_R180": {
+    "target_function": "Riemann zeta(s) only",
+    "basis": "Shifted Chebyshev (R = 1/180)",
+    "dimension": 128,
+    "precision_bits": 3600,
+    "quadrature_nodes_N": 4096,
+    "rho": "2.5",
+    "rho0_envelope": "1.4",
+    "H0_certified_d128": true,
+    "H0_d_max": 128,
+    "H0_p128_lower": "[1.463282557e-435 +/- 2.42e-445]",
+    "H0_rel_radius": 4.17e-37,
+    "H1_certified_d128": true,
+    "H1_d_max": 128,
+    "H1_p128_lower": "[6.848783578e-438 +/- 3.72e-448]",
+    "H1_rel_radius": 9.061e-35,
+    "H_upper_certified_d128": true,
+    "H_upper_d_max": 128,
+    "H_upper_p128_lower": "[1.468477103e-435 +/- 4.66e-445]",
+    "H_upper_rel_radius": 4.263e-37,
+    "elapsed_seconds": 125.667
+  },
+  "elapsed_seconds": 140.324,
+  "all_assertions_passed": true
+}
