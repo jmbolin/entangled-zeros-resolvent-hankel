@@ -1,9 +1,9 @@
 # EXTERNAL SPECIALIST REVIEW AND CLEAN-ENVIRONMENT REPLAY GUIDE
 
 - Author: Jason Matthew Bolin (ORCID: 0009-0003-6792-0370)
-- Date: December 9, 2026
-- Status: Author-Audited Release Package; Independent Specialist Review and Third-Party Clean Replay Pending
-- Policy: New RH/GRH extensions (GL(2) automorphic L-functions, d = 256, and new RH routes) are PAUSED until the existing theorems and certificates below receive independent theorem-level review and clean-environment third-party replay.
+- Date: December 29, 2026 (v1.1.0 Audited Release Package)
+- Status: Clean Ubuntu Python 3.12 CI Verified on Both GitHub Repositories (Physics CI Run 52604245312 PASS 32s; Math V21/V22/V23 CI Run 52600722856 PASS 19s/1m49s/1m43s); Independent Specialist Review Pending
+- Policy: New speculative extensions (d = 256, GL(2) automorphic L-functions) remain PAUSED until the existing flagship preprints and certificates receive independent theorem-level specialist review.
 
 ---
 
@@ -11,17 +11,18 @@
 
 Any independent analyst can replay all certificates in a fresh Python 3.12 environment (Linux, macOS, Windows, or Docker) with zero precomputed zero tables:
 
-### A. Standalone Mathematical Physics Bundle (`Bolin_2026_Confinement_Tilted_Multiplicity_Scaling_Preprint_Bundle.zip`)
+### A. Standalone Mathematical Physics Bundle (`Zenodo_Release_Bundles_2026-12-29/Bolin_2026_Confinement_Tilted_Multiplicity_Scaling_v1.1.0_Bundle.zip` / GitHub `jmbolin/confinement-tilted-multiplicity-scaling` v1.1.0)
 - Unzip archive into a fresh empty directory.
-- Install dependencies: `pip install -r Confinement_Tilted_Multiplicity_Physics/requirements.txt` (`numpy >= 1.26.0`, `scipy >= 1.12.0`).
-- Execute: `python Confinement_Tilted_Multiplicity_Physics/verify_physics.py` (~0.2 seconds).
-- Check `results/physics_verification_results.json` for `all_assertions_passed: true` and compare SHA-256 hashes against `Confinement_Tilted_Multiplicity_Physics_SHA256_MANIFEST.json`.
+- Install dependencies: `pip install -r Confinement_Tilted_Multiplicity_Physics/requirements.txt` (`numpy >= 1.26.0`, `scipy >= 1.12.0`, `matplotlib >= 3.8.0`).
+- Execute: `python Confinement_Tilted_Multiplicity_Physics/verify_physics.py` (~0.16 seconds) and `python Confinement_Tilted_Multiplicity_Physics/generate_figures.py`.
+- Check `results/physics_verification_results.json` for `all_assertions_passed: true` (including Benchmark 1B nonzero `sigma = 0.4`, `E_2/E_0` cubic softening, and 40-decade Herring tunneling across `lambda = 8..60`) and compare SHA-256 hashes against `Confinement_Tilted_Multiplicity_Physics_SHA256_MANIFEST.json`.
 
-### B. Entangled Zeros V22.1 (d = 64, 10 L-Functions) and V23 (d = 128 Zeta Triple) Bundle (`Bolin_2026_Entangled_Zeros_V22p1_d64_and_V23_Bernstein_d128_Bundle.zip`)
+### B. Entangled Zeros V22.1 (d = 64, 10 L-Functions) & V23 Unified (d = 128 Zeta + 9 Dirichlet L-Functions) (`Zenodo_Release_Bundles_2026-12-29/Bolin_2026_Entangled_Zeros_V22p1_V23_Unified_v1.1.0_Bundle.zip` / GitHub `jmbolin/entangled-zeros-resolvent-hankel` v1.1.0)
 - Unzip archive into a fresh empty directory.
 - Install FLINT/Arb binding: `pip install -r Entangled_Zeros_V22/requirements.txt` (`python-flint >= 0.9.0`; note `decimal_certify_v22.py` uses Python 3 standard library only).
 - Replay V22.1 dual `d = 64` pipeline (~3 minutes total): `python Entangled_Zeros_V22/verify_all.py`.
 - Replay V23 non-circular `d = 128` Riemann zeta Hausdorff triple (~2 minutes total): `python Entangled_Zeros_V22/experiments/v23_bernstein_chebyshev_prototype.py`.
+- Replay V23 non-circular `d = 128` 9-character primitive Dirichlet L-function suite (~45 minutes on 9 workers): `python Entangled_Zeros_V22/experiments/v23_dirichlet_bernstein_d128.py` (verifying `dirichlet_L_functions_certified == 9` and `all_assertions_passed == true` in `experiments/v23_dirichlet_d128_results.json`).
 - Verify in `experiments/v23_bernstein_prototype_results.json`:
   1. `unconditional_pole_exclusion_certificate.counting_function` explicitly names entire `xi(s)` (`P = 0` poles).
   2. `part_b_boundary_min_abs_xi_vert_lower > 0`, `part_b_boundary_min_abs_xi_horiz_lower > 0`, and `part_b_unique_integer_zero_count_N_xi == 0`.

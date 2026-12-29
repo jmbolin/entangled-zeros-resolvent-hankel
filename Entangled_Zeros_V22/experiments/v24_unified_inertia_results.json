@@ -1,0 +1,101 @@
+{
+  "suite": "Entangled Zeros V24 \u2014 Unified Upper-Boundary Spectral Inertia & Strip-Bound Verifier",
+  "author": "Jason Matthew Bolin (ORCID: 0009-0003-6792-0370)",
+  "timestamp": "2026-12-29T16:41:52-0500",
+  "environment": {
+    "python_version": "3.12.10",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "flint_version": "0.9.0"
+  },
+  "provenance_sha256": {
+    "v24_unified_inertia_verify.py": "8c959836922411e5278b4dfe271f3fc29330f3a2693d9f4195c0c57a047bb0ab"
+  },
+  "tighter_trace_bound": {
+    "q_at_0_exact": 0.19753086419753085,
+    "q_at_half_upper": 0.03433641975308642,
+    "strict_bound_abs_c_minus_r_le_4_over_9_certified": true,
+    "tighter_trace_coeff_4_sqrt2_over_9": 0.6285393610547089,
+    "triangle_trace_coeff_17_sqrt2_over_18": 1.3356461422412564,
+    "improvement_factor": 2.125
+  },
+  "synthetic_mixed_inertia_400bit": {
+    "N_C_true": 2,
+    "N_R_true": 2,
+    "central_zero_mult": 2,
+    "predicted_ind_H0": 2,
+    "predicted_ind_U": 4,
+    "precision_bits": 600,
+    "trajectory": {
+      "2": {
+        "H0_neg": 0,
+        "H0_pos": 2,
+        "H0_indet": 0,
+        "U_neg": 1,
+        "U_pos": 1,
+        "U_indet": 0
+      },
+      "4": {
+        "H0_neg": 0,
+        "H0_pos": 4,
+        "H0_indet": 0,
+        "U_neg": 2,
+        "U_pos": 2,
+        "U_indet": 0
+      },
+      "8": {
+        "H0_neg": 0,
+        "H0_pos": 8,
+        "H0_indet": 0,
+        "U_neg": 2,
+        "U_pos": 6,
+        "U_indet": 0
+      },
+      "12": {
+        "H0_neg": 1,
+        "H0_pos": 11,
+        "H0_indet": 0,
+        "U_neg": 3,
+        "U_pos": 9,
+        "U_indet": 0
+      },
+      "16": {
+        "H0_neg": 2,
+        "H0_pos": 14,
+        "H0_indet": 0,
+        "U_neg": 4,
+        "U_pos": 12,
+        "U_indet": 0
+      },
+      "20": {
+        "H0_neg": 2,
+        "H0_pos": 18,
+        "H0_indet": 0,
+        "U_neg": 4,
+        "U_pos": 16,
+        "U_indet": 0
+      },
+      "24": {
+        "H0_neg": 2,
+        "H0_pos": 22,
+        "H0_indet": 0,
+        "U_neg": 4,
+        "U_pos": 20,
+        "U_indet": 0
+      }
+    },
+    "exact_stabilization_verified": true
+  },
+  "chi4_gap_baseline_comparison": {
+    "t_max": 0.05843879,
+    "inv_t_max": 17.111923,
+    "Phi_t_max": 66.432637,
+    "base_speedup_ratio": 3.8822,
+    "gapped_monomial_bound_baseline": 4.07523,
+    "gapped_monomial_sufficient_d": 5,
+    "gapped_chebyshev_bound_baseline": 3.24635,
+    "gapped_chebyshev_bound_augmented": 3.47556,
+    "gapped_chebyshev_sufficient_d": 4
+  },
+  "elapsed_seconds": 0.054,
+  "all_assertions_passed": true
+}
