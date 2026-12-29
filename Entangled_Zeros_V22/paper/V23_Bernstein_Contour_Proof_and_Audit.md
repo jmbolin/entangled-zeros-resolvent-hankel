@@ -1,7 +1,7 @@
 # V23 Non-Circular Exterior Holomorphy, Complete-Circle Envelope, and One-Sided Poisson Aliasing Proof Specification
 
 - Author: Jason Matthew Bolin (ORCID: 0009-0003-6792-0370)
-- Date: December 9, 2026
+- Date: December 29, 2026 (Revised Certified-Computation Prototype Specification)
 - Status: Frozen Certified-Computation Prototype Specification (pending independent third-party replay and specialist line-by-line review).
 - Exact Scope: Certifies the Riemann zeta(s) Hausdorff triple (H_0, H_1, H_upper) at d = 128 in the Shifted Chebyshev basis (R = 1/180, 3600-bit FLINT/Arb), cross-audited across all 257 required moments against 4400-bit power-series Chebyshev moments. Does not extend to Dirichlet L-functions (certified at d = 64 in arb_certify_v22.py) and does not prove all-dimensions positivity.
 
@@ -27,5 +27,5 @@
 ## 3. Complete-Circle Envelope, Exact Extraction, Aliasing, and 257-Moment Cross-Audit (Proposition 3.1)
 - Whole-circle envelope M(1.4): Contiguous shared-endpoint Arb interval hulls lo.union(hi) partition [0, pi] with adaptive bisection terminating only when |f| is finite with ball radius <= 1, certifying M(1.4) <= 1.9378295 across 3,758 exact-hull arcs (max depth 6). Conjugate symmetry |f(bar(w))| = |f(w)| extends the certified upper bound to the entire closed circle |w| = 1.4 with zero rounding gaps.
 - Exact Laurent extraction: f(w) = sum_{m>=0} a_m w^(-m) on |w| >= 1.4 (zero positive powers). Cauchy's theorem gives b_tilde_0 = a_0 and b_tilde_k = (1/2) a_k for k >= 1 (the w^(-k) term of T_k integrates to zero).
-- Exact one-sided Poisson aliasing bound: |b_tilde_hat_k^(N) - b_tilde_k| <= gamma_k * M(1.4) * 1.4^k * (1.4 / rho)^N / (1 - (1.4 / rho)^N) (gamma_0 = 1, gamma_k = 1/2 for k >= 1), widened directly into every Arb ball before constructing G_d^(0), G_d^(1) via the positive-weight three-term recurrence b_tilde_k^(1) = (R/4)*(b_tilde_{k+1} + 2*b_tilde_k + b_tilde_{|k-1|}), G_d^(upper) = (4/9)*b_tilde_k - b_tilde_k^(1), and interval LDL^T.
+- Exact one-sided Poisson aliasing bound (for every integer 0 <= k < N): |b_tilde_hat_k^(N) - b_tilde_k| <= gamma_k * M(1.4) * 1.4^k * (1.4 / rho)^N / (1 - (1.4 / rho)^N) (gamma_0 = 1, gamma_k = 1/2 for k >= 1), widened directly into every Arb ball before constructing G_d^(0), G_d^(1) via the positive-weight three-term recurrence b_tilde_k^(1) = (R/4)*(b_tilde_{k+1} + 2*b_tilde_k + b_tilde_{|k-1|}), G_d^(upper) = (4/9)*b_tilde_k - b_tilde_k^(1), and interval LDL^T.
 - Full 257-moment cross-audit: All 257/257 moments b_tilde_0..b_tilde_256 required by the d = 128 Hausdorff triple achieve 100% interval overlap against independent 4400-bit power-series Chebyshev moments, with max absolute discrepancy <= 7.77714e-661 (1.225s).

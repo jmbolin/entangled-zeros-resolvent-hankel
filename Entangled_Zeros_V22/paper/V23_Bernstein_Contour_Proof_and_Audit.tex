@@ -17,7 +17,7 @@ of Shifted Chebyshev Resolvent Moments (Entangled Zeros V23 Technical Note)}
 \author{Jason Matthew Bolin\\
 ORCID: 0009-0003-6792-0370\\
 JBOSI LLC, Independent Research Division, Stuart and Juno Beach, Florida}
-\date{9 December 2026 (Frozen Certified-Computation Prototype Specification)}
+\date{29 December 2026 (Revised Certified-Computation Prototype Specification)}
 
 \begin{document}
 \maketitle
@@ -136,11 +136,11 @@ Under Theorem~\ref{thm:pole_free}:
 \tilde{b}_0(R) = a_0 = b_0, \qquad \tilde{b}_k(R) = \frac{1}{2\pi i}\oint_{|w|=\rho} \frac{w^k + w^{-k}}{2}\frac{f(w)}{w}\,dw = \frac{1}{2}\, a_k \qquad (k \ge 1),
 \]
 because the $w^{-k}$ integrand has order $O(w^{-k-1})$ ($k \ge 1$) and vanishes identically.
-\item \textbf{Exact one-sided Poisson aliasing remainder:} Evaluating the $N$-point periodic trapezoidal rule at $w_j = \rho e^{2\pi i j/N}$ (folded onto $j = 0, \ldots, N/2$ by conjugate symmetry $\operatorname{Re}(w_{N-j}^k f(w_{N-j})) = \operatorname{Re}(w_j^k f(w_j))$) yields
+\item \textbf{Exact one-sided Poisson aliasing remainder:} For every integer $0 \le k < N$, evaluating the $N$-point periodic trapezoidal rule at $w_j = \rho e^{2\pi i j/N}$ (folded onto $j = 0, \ldots, N/2$ by conjugate symmetry $\operatorname{Re}(w_{N-j}^k f(w_{N-j})) = \operatorname{Re}(w_j^k f(w_j))$) yields
 \[
-\hat{a}_k^{(N)} := \frac{1}{N}\sum_{j=0}^{N-1} w_j^k f(w_j) = a_k + \sum_{q=1}^\infty a_{k+qN} \rho^{-qN},
+\hat{a}_k^{(N)} := \frac{1}{N}\sum_{j=0}^{N-1} w_j^k f(w_j) = a_k + \sum_{q=1}^\infty a_{k+qN} \rho^{-qN}
 \]
-with Cauchy coefficient bound $|a_m| \le M(\rho_0)\rho_0^m$, hence exact outward radius
+(no negative $q$ indices arise because $0 \le k < N$ and $f$ has zero positive powers of $w$), with Cauchy coefficient bound $|a_m| \le M(\rho_0)\rho_0^m$, hence exact outward radius
 \[
 \bigl|\hat{b}_k^{(N)} - \tilde{b}_k(R)\bigr| \le \gamma_k\, M(\rho_0)\,\rho_0^k\,\frac{(\rho_0/\rho)^N}{1 - (\rho_0/\rho)^N}, \qquad \gamma_0 = 1,\; \gamma_k = \tfrac{1}{2}\; (k \ge 1).
 \]
